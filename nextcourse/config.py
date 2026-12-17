@@ -5,8 +5,8 @@ rerun with different settings never requires editing the code cells.
 The data folder, the Spark master and the scratch folder are read
 from environment variables and otherwise default to the ``data``
 folder of the project, to local mode on all cores and to a private
-temporary folder outside the project, so no processed data are written next to the
-notebook.
+temporary folder outside the project, so no processed data are written
+next to the notebook.
 """
 
 import os
