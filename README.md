@@ -1,9 +1,15 @@
-# BDCC Lab 1: Predicting the Next Coursera Course from Co-Reviews
+# Coursera Next-Course Recommender
 
 Pattern mining and recommender evaluation in Spark on a public log of
-Coursera course reviews. The study asks whether the courses that learners
+Coursera course reviews. The project asks whether the courses that learners
 review together can predict the next course a learner takes, and how far
 those patterns hold up under stricter tests.
+
+This started as a lab for a Big Data and Cloud Computing course. The version
+submitted for the course is in
+[BDCC-Lab-1](https://github.com/wafvocal/BDCC-Lab-1) and is tagged here as
+`v0-coursework`; the work since then tightens the evaluation and the
+statistics.
 
 The full report, with methods, figures and references, is in `main.ipynb`.
 `main.html` is a static copy that opens in any browser.
