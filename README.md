@@ -31,14 +31,18 @@ top-10 list for the other 57,290.
 - Rules within one institution are strong and ordered, and the most frequent
   paths are published specializations. Rules across institutions are weak:
   11 of 829 pass the significance, stability and stricter-identity tests.
-- Association rules find the held-out course most often, but item-based CF
-  ranks it higher and covers 99.8% of the catalog against 44.8%.
-- The lead of the rules rests on popular courses. On test samples drawn
-  against popularity they lose half of their hit rate and item-based CF
-  comes first.
+- Association rules and item-based CF are practically tied. The rules lead
+  by 1.2 points in hit rate, less than the 2.15-point bias that merged
+  reviewer names could cause, while item-based CF ranks its hits higher and
+  covers 99.8% of the catalog against 44.8%.
+- The difference between the two is mostly how much each favours popular
+  courses. On test samples drawn against popularity the rules lose half of
+  their hit rate and item-based CF comes first.
 
 Hit rates carry 95% bootstrap intervals in the notebook (Table 19), and the
 gaps between models are checked with paired randomization tests.
+What changed since the coursework version is listed in the commit history
+after the `v0-coursework` tag.
 
 ## What is in the repository
 
