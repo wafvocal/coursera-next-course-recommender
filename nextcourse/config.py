@@ -3,9 +3,9 @@
 Every tunable value in the notebook comes from :class:`Config`, so a
 rerun with different settings never requires editing the code cells.
 The data folder, the Spark master and the scratch folder are read
-from environment variables and otherwise default to the shared folder
-on Jojie, to local mode on all cores and to a private temporary folder
-outside the project, so no processed data are written next to the
+from environment variables and otherwise default to the ``data``
+folder of the project, to local mode on all cores and to a private
+temporary folder outside the project, so no processed data are written next to the
 notebook.
 """
 
@@ -16,7 +16,7 @@ from dataclasses import dataclass, field
 DATA_ENV = "NEXTCOURSE_DATA"
 MASTER_ENV = "NEXTCOURSE_MASTER"
 WORK_ENV = "NEXTCOURSE_WORK"
-DEFAULT_DATA_DIR = "/mnt/data/public/coursera-reviews"
+DEFAULT_DATA_DIR = "data"
 DEFAULT_MASTER = "local[*]"
 
 
