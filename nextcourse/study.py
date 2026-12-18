@@ -5,10 +5,12 @@ identity-cut rerun and the global time split, so the three sets of
 numbers differ only in their input data.
 """
 
+import itertools
+
 import numpy as np
 import pandas as pd
 
-from nextcourse import evaluation, mining
+from nextcourse import baselines, evaluation, mining
 from nextcourse import preparation as prep
 from nextcourse import recommenders as rec
 
@@ -27,6 +29,14 @@ PLANNED = {
     "cf_stars": "Item CF, explicit",
     "als_implicit": "ALS, implicit",
     "als_explicit": "ALS, explicit",
+}
+BASELINES = {
+    "recent": "Recent popularity",
+    "institution": "Institution popularity",
+    "transitions": "Transitions from last course",
+    "knn": "Item kNN, tuned exponent",
+    "rp3beta": "RP3beta",
+    "ease": "EASE",
 }
 
 
@@ -541,3 +551,146 @@ def _als_params(row, implicit):
     if implicit:
         params["alpha"] = float(row["alpha"])
     return params
+
+
+def _baseline_factories(inter, train, institutions):
+    """Scorer factory and grid axes of every additional baseline."""
+    return {
+        "recent": (lambda days: baselines.recent_popularity_scorer(
+            inter, train, days), ("days",)),
+        "institution": (lambda: baselines.institution_popularity_scorer(
+            inter, institutions), ()),
+        "transitions": (lambda: baselines.transition_scorer(
+            inter, train)[0], ()),
+        "knn": (lambda alpha, shrink: baselines.popularity_knn_scorer(
+            inter.binary, alpha, shrink)[0], ("alpha", "shrink")),
+        "rp3beta": (lambda alpha, beta: baselines.rp3beta_scorer(
+            inter.binary, alpha, beta)[0], ("alpha", "beta")),
+        "ease": (lambda reg: baselines.ease_scorer(inter.binary, reg)[0],
+                 ("reg",)),
+    }
+
+
+def _baseline_axes(cfg):
+    """Starting grid of each baseline, in the order of its axes."""
+    return {
+        "recent": [list(cfg.recent_days)],
+        "institution": [],
+        "transitions": [],
+        "knn": [list(cfg.knn_alphas), list(cfg.knn_shrinks)],
+        "rp3beta": [list(cfg.rp3_alphas), list(cfg.rp3_betas)],
+        "ease": [list(cfg.ease_regs)],
+    }
+
+
+def tune_baselines(inter, train, institutions, targets, cfg):
+    """Grid search for the additional baselines on the tuning learners.
+
+    Every combination of a baseline's starting grid is scored on the
+    held-out courses of the tuning learners. The EASE penalty is
+    extended by geometric steps past an edge, at most
+    ``cfg.max_extensions`` times, as the ALS axes are. Ties in hit
+    rate go to NDCG and then to the first setting in grid order.
+
+    Parameters
+    ----------
+    inter : recommenders.Interactions
+    train : pandas.DataFrame
+        Training table with ``reviewers``, ``course_id`` and ``date``.
+    institutions : pandas.Series
+        Institution of each course, indexed by ``course_id``.
+    targets : pandas.DataFrame
+        Held-out courses of the tuning learners.
+    cfg : Config
+
+    Returns
+    -------
+    dict
+        ``grid`` (one row per setting tried) and ``params`` (model key
+        to the keyword arguments of its best setting).
+    """
+    rows, cols = target_rows(inter, targets)
+    factories = _baseline_factories(inter, train, institutions)
+    records = []
+
+    def visit(model, setting):
+        """Score one setting of one baseline."""
+        factory, names = factories[model]
+        kwargs = dict(zip(names, setting))
+        hit, ndcg = validation_scores(factory(**kwargs), inter, rows,
+                                      cols, cfg)
+        records.append({"model": model, **kwargs, "hit_rate": hit,
+                        "ndcg": ndcg})
+        return hit, ndcg
+
+    for model, axes in _baseline_axes(cfg).items():
+        scores = {}
+        for setting in itertools.product(*axes):
+            scores[setting] = visit(model, setting)
+        if model == "ease":
+            regs = axes[0]
+            for _ in range(cfg.max_extensions):
+                best = max(scores, key=scores.get)[0]
+                if best == regs[-1]:
+                    regs.append(regs[-1] * regs[-1] / regs[-2])
+                    new = regs[-1]
+                elif best == regs[0]:
+                    regs.insert(0, regs[0] * regs[0] / regs[1])
+                    new = regs[0]
+                else:
+                    break
+                scores[(new,)] = visit(model, (new,))
+    grid = pd.DataFrame(records)
+    params = {}
+    for model, (_, names) in factories.items():
+        part = grid[grid["model"] == model]
+        # Stable sort keeps grid order among exact ties
+        best = part.sort_values(["hit_rate", "ndcg"], ascending=False,
+                                kind="stable").iloc[0]
+        params[model] = {name: _plain(best[name]) for name in names}
+    return {"grid": grid, "params": params}
+
+
+def score_baselines(inter, train, institutions, targets, params, cfg):
+    """Top-k lists and per-learner metrics of the tuned baselines.
+
+    Returns
+    -------
+    dict
+        ``rows`` and ``targets``, ``per_user`` (display name to
+        ``(hit, ndcg)``) and ``lists`` (display name to top-k lists).
+    """
+    rows, cols = target_rows(inter, targets)
+    factories = _baseline_factories(inter, train, institutions)
+    per_user, lists = {}, {}
+    for model, (factory, _) in factories.items():
+        result = score_lists(factory(**params[model]), inter, rows, cols,
+                             cfg)
+        per_user[BASELINES[model]] = result["filled"]
+        lists[BASELINES[model]] = result["recs"]
+    return {"rows": rows, "targets": cols, "per_user": per_user,
+            "lists": lists}
+
+
+def tuning_budget(*grids):
+    """Settings tried per model across tuning grids.
+
+    Parameters
+    ----------
+    *grids : pandas.DataFrame
+        Grids with a ``model`` column, for example from :func:`tune`
+        and :func:`tune_baselines`.
+
+    Returns
+    -------
+    pandas.Series
+        Number of settings per model, largest first.
+    """
+    counts = pd.concat([grid["model"] for grid in grids]).value_counts()
+    return counts.rename("settings")
+
+
+def _plain(value):
+    """Grid value as a Python int or float."""
+    value = float(value)
+    return int(value) if value.is_integer() else value
