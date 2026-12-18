@@ -31,3 +31,14 @@ jobs:
 
       - name: Test
         run: pytest -v
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build image
+        run: docker build -t nextcourse .
+
+      - name: Test inside the image
+        run: docker run --rm nextcourse pytest -q
