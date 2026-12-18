@@ -4,10 +4,10 @@ __pycache__/
 *.pyc
 
 # Data and intermediate tables never go in the repository
+data/
 *.parquet
 *.csv
 *.tsv
-*.json
 work/
 work_mine/
 nextcourse-*/
@@ -15,3 +15,9 @@ spark-warehouse/
 metastore_db/
 derby.log
 checkpoints/
+
+# Build and test artifacts
+*.egg-info/
+build/
+.pytest_cache/
+.ruff_cache/
