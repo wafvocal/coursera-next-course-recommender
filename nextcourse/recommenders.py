@@ -16,6 +16,10 @@ from pyspark.sql import functions as F
 # Scores equal to this many decimals count as ties, so rounding noise in
 # the matrix products never decides the order of two courses
 SCORE_DECIMALS = 10
+# ALS factors depend on how ratings are split into blocks. Fixing the
+# count (4, the value of the reported run) makes the factors the same
+# on any machine instead of following its default parallelism.
+ALS_BLOCKS = 4
 
 
 class Interactions:
@@ -193,7 +197,7 @@ def item_cf_scorer(matrix, neighbors, row_normalize=False):
 
 
 def fit_als(spark, inter, implicit, rank, reg, alpha, iters, seed,
-            binary_confidence=False, offset=0.0):
+            binary_confidence=False, offset=0.0, blocks=ALS_BLOCKS):
     """Fit Spark ALS and return dense factor matrices.
 
     Parameters
@@ -214,6 +218,9 @@ def fit_als(spark, inter, implicit, rank, reg, alpha, iters, seed,
         example the global mean star. Spark's ALS has no bias term,
         so an explicit model that should predict stars needs this
         offset added back to its predictions.
+    blocks : int
+        User and item blocks of the ALS solver; fixed so that the
+        factors do not depend on the number of cores.
 
     Returns
     -------
@@ -226,7 +233,6 @@ def fit_als(spark, inter, implicit, rank, reg, alpha, iters, seed,
         ratings = ratings.withColumn("rating", F.lit(1.0))
     if offset:
         ratings = ratings.withColumn("rating", F.col("rating") - offset)
-    blocks = min(spark.sparkContext.defaultParallelism, 8)
     model = ALS(
         userCol="user", itemCol="item", ratingCol="rating",
         rank=rank, regParam=reg, alpha=alpha, maxIter=iters,
