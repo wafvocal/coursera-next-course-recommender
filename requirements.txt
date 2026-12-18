@@ -4,6 +4,8 @@ pyspark==4.1.1
 pyfim==6.28
 numpy==1.26.4
 pandas==2.3.3
+# Spark converts to pandas through Arrow; without it the slow path is used
+pyarrow>=18
 scipy==1.17.1
 matplotlib==3.10.8
 ipython
