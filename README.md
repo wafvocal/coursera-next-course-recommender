@@ -1,5 +1,7 @@
 # Coursera Next-Course Recommender
 
+[![CI](https://github.com/wafvocal/coursera-next-course-recommender/actions/workflows/ci.yml/badge.svg)](https://github.com/wafvocal/coursera-next-course-recommender/actions/workflows/ci.yml)
+
 Can the courses that learners review together predict the next course they
 take? This project mines 1.45 million Coursera reviews with Spark, compares
 six recommenders on each learner's latest course, and tests how much of the
@@ -129,6 +131,15 @@ set to 4 GB of memory.
 git clone https://github.com/wafvocal/coursera-next-course-recommender.git
 cd coursera-next-course-recommender
 pip install -r requirements.txt jupyterlab
+pip install -e . --no-deps
+```
+
+Or build the Docker image, which includes Java and starts JupyterLab on
+port 8888:
+
+```bash
+docker build -t nextcourse .
+docker run --rm -p 8888:8888 -v "$PWD/data:/app/data" nextcourse
 ```
 
 Download the two CSV files from the Kaggle page into `data/`, or with the
@@ -152,9 +163,36 @@ override the defaults:
 | `NEXTCOURSE_MASTER` | `local[*]` | Spark master URL |
 | `NEXTCOURSE_WORK` | new folder in the system temp directory | Staged Parquet tables and checkpoints, deleted at the end |
 
-Seeds fix the splits, the tuning group and all resampling. ALS factors
-depend on how many blocks Spark uses, so ALS numbers can shift slightly on
-a machine with a different number of cores.
+Seeds fix the splits, the tuning group and all resampling, and ALS uses a
+fixed number of blocks, so the results do not depend on the number of
+cores.
+
+### Trying it without the Kaggle data
+
+`nextcourse-synth` writes small files in the same layout, with the same
+quirks (tripled rows, multi-line text, names shared by two learners):
+
+```bash
+nextcourse-synth data --learners 2000
+```
+
+The Spark tests run the pipeline stages on these files. The full notebook
+has not been run on them yet, and its numbers would mean nothing.
+
+## Tests
+
+```bash
+pip install pytest ruff
+ruff check .
+pytest
+```
+
+The 23 unit tests cover the metrics, the randomization test, ranking and
+tie-breaking, and the data generator. The 9 Spark tests run the real
+stages on synthetic data: CSV parsing, deduplication, the identity filter,
+both splits, FP-Growth against PyFIM and ALS reproducibility. They are
+skipped when no Java runtime is found. CI runs everything on each push
+against the pinned versions, and again inside the Docker image.
 
 ## Repository layout
 
@@ -169,9 +207,13 @@ nextcourse/
   evaluation.py       metrics, bootstrap, randomization tests, debiased samples
   study.py            tuning and scoring routines shared by the notebook
   checks.py           pass/fail tables run throughout the notebook
+  synth.py            synthetic data in the Kaggle layout
   plots.py, timing.py figures and cell timings
+tests/                unit tests and Spark tests on synthetic data
 figures/              figures saved by the notebook
 requirements.txt      package versions of the reported run
+pyproject.toml        package metadata, ruff and pytest settings
+Dockerfile            Python 3.12, Java 17 and the pinned packages
 ```
 
 ## Project history
@@ -180,8 +222,13 @@ This started as a lab for a Big Data and Cloud Computing course. The
 submitted version is kept in
 [BDCC-Lab-1](https://github.com/wafvocal/BDCC-Lab-1) and tagged here as
 [`v0-coursework`](https://github.com/wafvocal/coursera-next-course-recommender/tree/v0-coursework).
-Since then, claims the evidence did not support were corrected, and the
-project now runs from the public Kaggle data. Work in progress adds tests
-and CI, stronger baselines with equal tuning budgets, time-based
-evaluation as the main protocol, and stricter statistics. The commit history
-after the tag shows each step.
+Since then:
+
+- claims the evidence did not support were corrected;
+- the project runs from the public Kaggle data, or from synthetic data;
+- the code is an installable package with unit and Spark tests, CI and a
+  Docker image, and ALS results no longer depend on the machine.
+
+Work in progress adds stronger baselines with equal tuning budgets,
+time-based evaluation as the main protocol, and stricter statistics. The
+commit history after the tag shows each step.
