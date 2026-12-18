@@ -13,7 +13,7 @@ dependencies = [
     "pyfim>=6.28",
     "numpy>=1.26,<2",
     "pandas>=2.2,<3",
-    "pyarrow>=18",
+    "pyarrow>=18,<19",
     "scipy>=1.13",
     "matplotlib>=3.8",
     "ipython",

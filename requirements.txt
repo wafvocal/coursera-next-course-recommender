@@ -1,11 +1,11 @@
-# Versions used for the final run on Jojie (Python 3.12.13).
+# Versions of the reported run (Python 3.12.13); CI installs these.
 # PySpark also needs a Java runtime (JDK 17 or 21).
 pyspark==4.1.1
 pyfim==6.28
 numpy==1.26.4
 pandas==2.3.3
 # Spark converts to pandas through Arrow; without it the slow path is used
-pyarrow>=18
+pyarrow==18.1.0
 scipy==1.17.1
 matplotlib==3.10.8
 ipython
