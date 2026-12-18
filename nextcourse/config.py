@@ -84,10 +84,25 @@ class Config:
     ranks, regs, alphas : tuple
         Starting ALS grid; ``regs`` and ``alphas`` are extended past
         an edge when the best value lies on it, ``ranks`` is fixed.
+        The coursework run stopped at rank 64, which was also the
+        best; ranks 128 and 256 test whether larger ones help.
     rule_counts, rule_confs : tuple
         Starting grid of support counts and minimum confidences for
         the rule recommender; like the ALS axes, an axis is extended
         past an edge when the best value lies on it.
+    knn_alphas, knn_shrinks : tuple
+        Grid of the item-kNN baseline: popularity exponent of the
+        history course (1 is rule confidence, 0.5 is cosine) and
+        shrinkage.
+    rp3_alphas, rp3_betas : tuple
+        Grid of RP3beta: exponent on the transition probabilities and
+        popularity penalty of the candidate.
+    ease_regs : tuple
+        Starting L2 penalties of EASE, extended past an edge like the
+        ALS axes.
+    recent_days : tuple
+        Windows, in days before the last training date, for recency
+        popularity.
     max_extensions : int
         Most times one grid axis may be extended.
     als_iters : int
@@ -162,11 +177,17 @@ class Config:
     max_pattern_len: int = 3
     neighbors: tuple = (10, 20, 50, 0)
     grid_rank: int = 32
-    ranks: tuple = (16, 32, 64)
+    ranks: tuple = (16, 32, 64, 128, 256)
     regs: tuple = (0.1, 1.0, 10.0, 100.0)
     alphas: tuple = (1.0, 10.0, 40.0)
     rule_counts: tuple = (5, 10, 20, 50)
     rule_confs: tuple = (0.01, 0.05, 0.1)
+    knn_alphas: tuple = (0.0, 0.25, 0.5, 0.75, 1.0)
+    knn_shrinks: tuple = (0.0, 10.0, 50.0)
+    rp3_alphas: tuple = (0.5, 1.0, 1.5)
+    rp3_betas: tuple = (0.0, 0.25, 0.5, 0.75)
+    ease_regs: tuple = (10.0, 50.0, 100.0, 250.0, 500.0, 1000.0, 2500.0)
+    recent_days: tuple = (90, 180, 365, 730)
     max_extensions: int = 2
     als_iters: int = 15
     check_seeds: tuple = (7, 2024)
