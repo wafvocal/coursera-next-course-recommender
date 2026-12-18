@@ -11,6 +11,7 @@ The package is split by stage so the main notebook stays readable:
 ``plots``          figure functions with one shared style
 ``study``          orchestration reused by the main run and reruns
 ``timing``         wall-clock time of every notebook cell
+``synth``          small synthetic copy of the data for tests
 """
 
 __all__ = [
@@ -23,4 +24,5 @@ __all__ = [
     "plots",
     "study",
     "timing",
+    "synth",
 ]
