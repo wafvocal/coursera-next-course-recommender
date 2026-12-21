@@ -152,7 +152,7 @@ def popularity_knn_scorer(matrix, alpha, shrink=0.0):
 
 
 def rp3beta_scorer(matrix, alpha, beta):
-    """RP3beta random-walk similarity (Paudel et al., ACM TiiS).
+    """RP3beta random-walk similarity (Paudel et al., 2017).
 
     Transition probabilities learner -> course and course -> learner
     are raised to ``alpha``; the walk score of each candidate is
