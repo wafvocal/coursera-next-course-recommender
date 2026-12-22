@@ -396,6 +396,55 @@ def latest_dependent_flags(reviews, cut, seed):
     return dependent, cap
 
 
+def first_review_per_course(reviews, seed):
+    """Keep each name's earliest review of every course.
+
+    A repeated review of a course cannot be a new course to recommend,
+    so the target of the split is the latest *new* course.
+    """
+    window = Window.partitionBy(*KEY).orderBy(F.asc("date"), _tie_key(seed))
+    return (
+        reviews.withColumn("visit", F.row_number().over(window))
+        .filter("visit = 1").drop("visit")
+    )
+
+
+def filter_and_split(reviews, cut, min_courses, seed):
+    """Identity filter that never sees the held-out course, then split.
+
+    The target of each name is fixed first, as its latest new course.
+    Names are then profiled on every review except those of the target
+    course, so whether a name is kept cannot depend on its held-out
+    review. Kept names with enough courses are split leave-latest-out,
+    which returns the same targets.
+
+    Parameters
+    ----------
+    reviews : pyspark.sql.DataFrame
+        Deduplicated reviews.
+    cut : float
+        Percentile for the course-count cap.
+    min_courses : int
+        Fewest distinct courses a learner must have.
+    seed : int
+        Seed of the same-day tie-breaking hash.
+
+    Returns
+    -------
+    dict
+        ``flagged`` (DataFrame of names), ``cap``, ``learners``,
+        ``train`` and ``test``.
+    """
+    collapsed = first_review_per_course(reviews, seed)
+    _, targets = split_latest(collapsed, seed)
+    history = reviews.join(targets.select(*KEY), KEY, "left_anti")
+    flagged, cap = flag_shared_names(name_profile(history), cut)
+    learners = select_learners(collapsed, flagged, min_courses)
+    train, test = split_latest(learners, seed)
+    return {"flagged": flagged, "cap": cap, "learners": learners,
+            "train": train, "test": test}
+
+
 def split_global_time(reviews, cutoff, seed):
     """Split on one calendar date shared by all learners.
 

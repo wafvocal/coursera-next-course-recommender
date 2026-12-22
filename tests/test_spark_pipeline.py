@@ -115,3 +115,20 @@ def test_als_is_reproducible_with_fixed_blocks(spark, split):
     assert np.allclose(first[0], second[0])
     assert np.allclose(first[1], second[1])
     inter.release()
+
+
+def test_identity_filter_ignores_the_held_out_course(clean):
+    split = prep.filter_and_split(clean, 0.99, 2, SEED)
+    test = split["test"].toPandas()
+    # Changing every held-out review must not change who is kept
+    shifted = clean.join(
+        split["test"].select(*prep.KEY).withColumn("held", F.lit(True)),
+        prep.KEY, "left",
+    ).filter(F.col("held").isNull()).drop("held")
+    names = {r.reviewers for r in split["flagged"].collect()}
+    again = prep.flag_shared_names(prep.name_profile(shifted), 0.99)[0]
+    assert names == {r.reviewers for r in again.collect()}
+    assert test["reviewers"].is_unique
+    train = split["train"].toPandas()
+    assert not set(zip(train.reviewers, train.course_id)) & set(
+        zip(test.reviewers, test.course_id))

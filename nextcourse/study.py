@@ -96,10 +96,9 @@ def prepare_split(clean, cut, cfg):
         ``cap``, ``flagged`` (count), ``train`` and ``test`` Spark
         DataFrames (cached); ``test`` carries the ``tuning`` flag.
     """
-    names = prep.name_profile(clean)
-    flagged, cap = prep.flag_shared_names(names, cut)
-    learners = prep.select_learners(clean, flagged, cfg.min_courses)
-    train, test = prep.split_latest(learners, cfg.seed)
+    split = prep.filter_and_split(clean, cut, cfg.min_courses, cfg.seed)
+    flagged, cap = split["flagged"], split["cap"]
+    train, test = split["train"], split["test"]
     test = test.withColumn("tuning",
                            prep.tuning_flag(cfg.seed, cfg.tune_share))
     return {"cap": cap, "flagged": flagged.count(),
