@@ -120,7 +120,13 @@ class Config:
         Smallest difference in hit rate or NDCG that matters, used
         as the equivalence margin of the confirmatory comparisons.
     n_perm : int
-        Sign-flip permutations for paired tests.
+        Sign-flip permutations for the exploratory learner-level tests.
+    confirm_boot, confirm_perm : int
+        Cluster bootstrap resamples and cluster sign flips for the
+        confirmatory family of all model pairs. They are larger than
+        ``n_boot`` and ``n_perm`` so that the Monte Carlo error of a
+        p-value near 0.05 after the Holm correction, and of an
+        interval endpoint near the equivalence margin, is small.
     batch : int
         Learners scored per block when building top-k lists.
     display_count : int
@@ -205,6 +211,8 @@ class Config:
     check_iters: int = 30
     n_boot: int = 1000
     n_perm: int = 5000
+    confirm_boot: int = 10000
+    confirm_perm: int = 100000
     sesoi: float = 0.01
     batch: int = 4096
     display_count: int = 50

@@ -114,3 +114,25 @@ def test_snips_effective_sample_size():
     assert est == 0.5 and ess == 4
     _, ess_skew = ev.snips([1, 0], [9, 1])
     assert ess_skew < 2
+
+
+def test_snips_cluster_difference_matches_point_and_brackets_it():
+    rng = np.random.default_rng(0)
+    clusters = rng.integers(0, 40, 2000)
+    popularity = (clusters + 1).astype(float)
+    a = rng.random(2000) < 0.4
+    b = rng.random(2000) < 0.3
+    diff, low, high = ev.snips_cluster_difference(
+        a, b, popularity, clusters, 1.0, 500, 1)
+    w = 1.0 / popularity
+    expected = (w * (a.astype(float) - b)).sum() / w.sum()
+    assert diff == pytest.approx(expected)
+    assert low < diff < high
+
+
+def test_snips_cluster_difference_of_identical_models_is_zero():
+    clusters = np.repeat(np.arange(10), 5)
+    hit = np.tile([1.0, 0.0, 1.0, 0.0, 0.0], 10)
+    diff, low, high = ev.snips_cluster_difference(
+        hit, hit, np.full(50, 3.0), clusters, 0.5, 100, 2)
+    assert diff == low == high == 0.0

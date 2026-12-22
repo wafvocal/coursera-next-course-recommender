@@ -338,7 +338,8 @@ def compare_pairs(per_user, pairs, clusters, n_boot, n_perm, seed,
 
     For each ``(first, second)`` pair the table gives the mean
     difference in hit rate (``metric=0``) or NDCG (``metric=1``), its
-    95% cluster bootstrap interval, the cluster sign-flip p-value, the
+    95% cluster bootstrap interval, the 90% interval used for
+    equivalence, the cluster sign-flip p-value, the
     Holm-adjusted p-value over the pairs given, and a two one-sided
     tests (TOST) verdict: the models are called equivalent when the
     90% interval lies inside ``(-margin, margin)``.
@@ -356,7 +357,8 @@ def compare_pairs(per_user, pairs, clusters, n_boot, n_perm, seed,
             a, b, clusters, n_boot, seed, level=0.90)
         _, p = cluster_sign_flip(a, b, clusters, n_perm, seed)
         rows.append({"first": first, "second": second, "difference": diff,
-                     "low": low, "high": high, "p": p,
+                     "low": low, "high": high, "low90": low90,
+                     "high90": high90, "p": p,
                      "equivalent": bool(-margin < low90 and high90 < margin)})
     table = pd.DataFrame(rows)
     table.insert(table.columns.get_loc("p") + 1, "p_holm", holm(table["p"]))
@@ -375,6 +377,39 @@ def snips(values, weights):
     w = np.asarray(weights, float)
     v = np.asarray(values, float)
     return float((w * v).sum() / w.sum()), float(w.sum() ** 2 / (w ** 2).sum())
+
+
+def snips_cluster_difference(first, second, target_popularity, clusters,
+                             power, n_boot, seed, level=0.95):
+    """Cluster bootstrap interval for a difference of two SNIPS estimates.
+
+    Both hit vectors are weighted by ``1 / n(target)^power`` over the
+    learners whose target occurs in training. Whole target-course
+    clusters are resampled, because the weights make each estimate
+    rest on courses rather than on learners.
+
+    Returns
+    -------
+    tuple of float
+        ``(difference, low, high)``.
+    """
+    eligible = target_popularity > 0
+    w = 1.0 / target_popularity[eligible] ** power
+    diff = (np.asarray(first, float)[eligible]
+            - np.asarray(second, float)[eligible])
+    codes, index = np.unique(np.asarray(clusters)[eligible],
+                             return_inverse=True)
+    num = np.bincount(index, weights=w * diff, minlength=len(codes))
+    den = np.bincount(index, weights=w, minlength=len(codes))
+    rng = np.random.default_rng(seed)
+    n = len(codes)
+    stats = np.empty(n_boot)
+    for draw in range(n_boot):
+        pick = rng.integers(0, n, n)
+        stats[draw] = num[pick].sum() / den[pick].sum()
+    tail = (1.0 - level) / 2.0 * 100.0
+    low, high = np.percentile(stats, [tail, 100.0 - tail])
+    return float(num.sum() / den.sum()), float(low), float(high)
 
 
 def inverse_popularity_estimates(per_user, target_popularity,
