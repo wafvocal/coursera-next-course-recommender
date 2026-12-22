@@ -97,6 +97,9 @@ class Config:
     rp3_alphas, rp3_betas : tuple
         Grid of RP3beta: exponent on the transition probabilities and
         popularity penalty of the candidate.
+    markov_orders, markov_decays : tuple
+        Grid of the Markov baseline: number of recent courses and the
+        weight ratio between successive older ones.
     ease_regs : tuple
         Starting L2 penalties of EASE, extended past an edge like the
         ALS axes.
@@ -113,6 +116,9 @@ class Config:
         Iterations for the convergence check.
     n_boot : int
         Bootstrap resamples for confidence intervals.
+    sesoi : float
+        Smallest difference in hit rate or NDCG that matters, used
+        as the equivalence margin of the confirmatory comparisons.
     n_perm : int
         Sign-flip permutations for paired tests.
     batch : int
@@ -120,6 +126,9 @@ class Config:
     display_count : int
         Fewest learners a rule must cover to appear in the rule tables
         of the notebook (mining still uses ``min_count``).
+    rolling_quantiles : tuple
+        Further cutoffs of the global time split, at which only the
+        added baselines are retuned and scored.
     time_quantile : float
         Share of retained reviews that fall on or before the cutoff
         date of the global time split.
@@ -186,6 +195,8 @@ class Config:
     knn_shrinks: tuple = (0.0, 10.0, 50.0)
     rp3_alphas: tuple = (0.5, 1.0, 1.5)
     rp3_betas: tuple = (0.0, 0.25, 0.5, 0.75)
+    markov_orders: tuple = (1, 2, 3, 5)
+    markov_decays: tuple = (0.25, 0.5, 1.0)
     ease_regs: tuple = (10.0, 50.0, 100.0, 250.0, 500.0, 1000.0, 2500.0)
     recent_days: tuple = (90, 180, 365, 730)
     max_extensions: int = 2
@@ -194,9 +205,11 @@ class Config:
     check_iters: int = 30
     n_boot: int = 1000
     n_perm: int = 5000
+    sesoi: float = 0.01
     batch: int = 4096
     display_count: int = 50
     time_quantile: float = 0.8
+    rolling_quantiles: tuple = (0.7, 0.9)
     strong_order: float = 0.8
     rule_alpha: float = 0.05
     n_subsamples: int = 100
