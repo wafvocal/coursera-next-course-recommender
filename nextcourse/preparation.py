@@ -436,7 +436,16 @@ def filter_and_split(reviews, cut, min_courses, seed):
         ``train`` and ``test``.
     """
     collapsed = first_review_per_course(reviews, seed)
-    _, targets = split_latest(collapsed, seed)
+    # Only names that could become learners have a review held out.
+    # A single-course name keeps its one review, so it still counts
+    # towards the percentile, as in the profile of the whole log.
+    window = Window.partitionBy("reviewers")
+    multi = (
+        collapsed.withColumn("n_courses", F.count("*").over(window))
+        .filter(F.col("n_courses") >= min_courses)
+        .drop("n_courses")
+    )
+    _, targets = split_latest(multi, seed)
     history = reviews.join(targets.select(*KEY), KEY, "left_anti")
     flagged, cap = flag_shared_names(name_profile(history), cut)
     learners = select_learners(collapsed, flagged, min_courses)

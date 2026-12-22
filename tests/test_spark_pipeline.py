@@ -132,3 +132,10 @@ def test_identity_filter_ignores_the_held_out_course(clean):
     train = split["train"].toPandas()
     assert not set(zip(train.reviewers, train.course_id)) & set(
         zip(test.reviewers, test.course_id))
+
+
+def test_identity_cap_keeps_single_course_names(clean):
+    split = prep.filter_and_split(clean, 0.99, 2, SEED)
+    full_cap = prep.flag_shared_names(prep.name_profile(clean), 0.99)[1]
+    # Holding out one review per learner can only lower course counts
+    assert split["cap"] <= full_cap
