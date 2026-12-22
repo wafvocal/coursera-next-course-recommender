@@ -39,9 +39,10 @@ What the results show:
 
 - The six leading models cannot be ranked. Learners who share a target
   course are not independent, so the confirmatory tests resample the 589
-  target courses as clusters. On that basis no hit-rate difference among the
-  top six survives a Holm correction, and RP3beta, item kNN and EASE are
-  equivalent within one percentage point.
+  target courses as clusters and correct over all 78 pairs of models. On that
+  basis no difference among the top six is significant, and RP3beta, item kNN
+  and EASE are equivalent in hit rate within one percentage point. All of
+  them clearly beat the popularity lists.
 - The leaders depend on popular courses. On test samples drawn against
   popularity, implicit ALS and row-normalized item CF come first, RP3beta,
   kNN and EASE drop to the middle, and the rules lose half of their hit rate.
@@ -51,14 +52,17 @@ What the results show:
   shrinks from 17 to 20 points to 3 to 7.
 - Continuing within an institution is easy to predict. Moving to a new one
   is not. When the next course comes from an institution the learner
-  already knows, the personalized models hit 81 to 85% of the time. For the
-  other 71.5% of learners, no model reaches 18%, against 15% for popularity.
+  already knows, the leading models hit 81 to 85% of the time. Listing that
+  institution's most reviewed courses already hits 84%, and no model is
+  significantly better. For the other 71.5% of learners, no model reaches
+  18%, against 15% for popularity.
 - Course combinations are reliable only inside an institution. Rules within
   one institution mostly restate published specializations, with a median
   confidence of 0.59. Across institutions the median is 0.10, and only 11 of
   842 rules pass the significance, stability and identity tests.
-- Star ratings add nothing detectable. 78.5% of reviews give five stars, and
-  explicit ALS collapses to the popularity list.
+- Star ratings add nothing detectable. 78.5% of reviews give five stars,
+  item CF performs equivalently with and without them, and explicit ALS
+  collapses to the popularity list.
 
 ![Hit rate under the three evaluation protocols](figures/fig12_protocols.png)
 
@@ -109,7 +113,7 @@ with at least two courses.
 | Check | What it tests | Outcome |
 |---|---|---|
 | Leakage audit | Reviews after the target in training; names whose inclusion depends on the target | 29% of training rows postdate a target; the identity filter can shift a difference by at most about 0.005 |
-| Stricter identity cut | Sensitivity to merged names | Hit rates move by at most 0.017; 96% of cross-institution rules disappear |
+| Stricter identity cut | Sensitivity to merged names | Hit rates move by at most 0.017; 96% of cross-institution rules disappear, and scaling the support to the smaller sample brings back only 3 |
 | Global time split, three cutoffs | One calendar cutoff with retuning | Markov, kNN and RP3beta lead; recent popularity beats ALS and item CF |
 | Popularity-debiased samples and weighting | Accuracy on less popular targets | ALS and row-normalized item CF lead; rules lose half their hit rate |
 | Group-balanced average | Equal weight per history length and institution group | Rules fall to ninth |
@@ -124,8 +128,8 @@ with at least two courses.
   with at least two reviews are evaluated.
 - With 589 target courses, the clustered tests cannot separate models that
   differ by less than about two points.
-- The confirmatory family is the six best models on the test set, so it is
-  post hoc.
+- The clustered tests cover every pair of models, but that family was chosen
+  after an earlier run on the same data and was not registered in advance.
 - No model uses course content, so moves to a new institution can only be
   reached through popularity.
 - Spark ran in local mode on one machine. Scoring after the split runs in
@@ -164,8 +168,9 @@ Then open `main.ipynb` and run all cells, or run it headless with
 `papermill main.ipynb out.ipynb`.
 
 Every threshold, grid and seed is in
-[`nextcourse/config.py`](nextcourse/config.py). Three environment variables
-override the defaults:
+[`nextcourse/config.py`](nextcourse/config.py), and the report's appendices
+give the reason for each value and design decision. Three environment
+variables override the defaults:
 
 | Variable | Default | Purpose |
 |---|---|---|
@@ -197,7 +202,7 @@ ruff check .
 pytest
 ```
 
-The 49 tests cover the metrics, the clustered and Holm-corrected tests,
+The 51 tests cover the metrics, the clustered and Holm-corrected tests,
 SNIPS, ranking and tie-breaking, every baseline, and the data generator. The
 Spark tests run the real stages on synthetic data: CSV parsing,
 deduplication, the identity filter, the splits, FP-Growth against PyFIM and
