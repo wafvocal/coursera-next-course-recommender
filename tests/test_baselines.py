@@ -107,6 +107,7 @@ def test_scorers_work_with_top_k(inter, train):
 
 def test_markov_order_one_matches_transitions_ranking():
     import pandas as pd
+
     from nextcourse import recommenders as rec
     train = pd.DataFrame({
         "reviewers": ["u1", "u1", "u2", "u2", "u3", "u3"],
