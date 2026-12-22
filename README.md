@@ -3,129 +3,140 @@
 [![CI](https://github.com/wafvocal/coursera-next-course-recommender/actions/workflows/ci.yml/badge.svg)](https://github.com/wafvocal/coursera-next-course-recommender/actions/workflows/ci.yml)
 
 Can the courses that learners review together predict the next course they
-take? This project mines 1.45 million Coursera reviews with Spark, compares
-six recommenders on each learner's latest course, and tests how much of the
-answer survives stricter checks on identity, popularity and time.
+review? This project mines 1.45 million Coursera reviews with Spark, compares
+thirteen recommenders on each learner's latest course, and checks how much of
+the answer holds up once merged identities, popular courses and time are
+accounted for.
 
 Built with PySpark 4.1 (FP-Growth, PrefixSpan, ALS), NumPy and SciPy
-(item-based CF, metrics, statistical tests), PyFIM, pandas, Matplotlib.
-The full report is in [`main.ipynb`](main.ipynb); [`main.html`](main.html)
-shows it without Jupyter.
+(neighborhood models, EASE, metrics, statistical tests), PyFIM, pandas and
+Matplotlib. The full report is in [`main.ipynb`](main.ipynb), and
+[`main.html`](main.html) shows it without Jupyter.
 
 ![Pipeline of the study](figures/fig01_pipeline.png)
 
 ## Results
 
-Every model produces a top-10 list from the full catalog for 57,290
-learners whose latest review is held out.
+Each model ranks the full catalog for 57,495 learners whose latest review is
+held out. All settings were chosen on a separate 20% of learners.
 
 | Model | Hit rate@10 | NDCG@10 |
 |---|---|---|
-| Association rules (tuned) | 0.355 | 0.232 |
-| Item-based CF, implicit | 0.343 | 0.238 |
-| Implicit ALS | 0.326 | 0.222 |
-| Popularity | 0.161 | 0.079 |
+| RP3beta | 0.364 | 0.243 |
+| Item kNN, tuned popularity exponent | 0.364 | 0.242 |
+| EASE | 0.362 | 0.237 |
+| Association rules, tuned thresholds | 0.356 | 0.233 |
+| Markov model over the last courses | 0.353 | 0.247 |
+| Item-based CF, implicit | 0.344 | 0.238 |
+| Implicit ALS | 0.335 | 0.229 |
+| Institution popularity | 0.260 | 0.162 |
+| Popularity | 0.162 | 0.079 |
 
-95% bootstrap intervals are about ±0.004 around each hit rate.
+The table omits four weaker baselines that the report also covers. Bootstrap
+intervals are about ±0.004 around each hit rate.
 
-![Hit rate and NDCG of the six recommenders](figures/fig08_model_comparison.png)
+What the results show:
 
-What the numbers say:
+- The six leading models cannot be ranked. Learners who share a target
+  course are not independent, so the confirmatory tests resample the 589
+  target courses as clusters. On that basis no hit-rate difference among the
+  top six survives a Holm correction, and RP3beta, item kNN and EASE are
+  equivalent within one percentage point.
+- The leaders depend on popular courses. On test samples drawn against
+  popularity, implicit ALS and row-normalized item CF come first, RP3beta,
+  kNN and EASE drop to the middle, and the rules lose half of their hit rate.
+- Time matters as much as the model. With one calendar cutoff for everyone,
+  the Markov model comes first, the rules drop to sixth, and a list of
+  recently popular courses beats ALS and item CF. The margin over popularity
+  shrinks from 17 to 20 points to 3 to 7.
+- Continuing within an institution is easy to predict. Moving to a new one
+  is not. When the next course comes from an institution the learner
+  already knows, the personalized models hit 81 to 85% of the time. For the
+  other 71.5% of learners, no model reaches 18%, against 15% for popularity.
+- Course combinations are reliable only inside an institution. Rules within
+  one institution mostly restate published specializations, with a median
+  confidence of 0.59. Across institutions the median is 0.10, and only 11 of
+  842 rules pass the significance, stability and identity tests.
+- Star ratings add nothing detectable. 78.5% of reviews give five stars, and
+  explicit ALS collapses to the popularity list.
 
-- Rules and item-based CF are practically tied. The rules lead by 1.2
-  points in hit rate, which is smaller than the 2.15-point bias that merged
-  reviewer names could cause. Item-based CF ranks its hits higher and
-  covers 99.8% of the catalog, against 44.8% for the rules.
-- Most of the gap is popularity. The rules recommend courses at the
-  95th popularity percentile. On test samples drawn against popularity
-  they lose half of their hit rate, and item-based CF comes first.
-- The next course is predictable mainly within an institution. When it
-  comes from an institution the learner already knows, the personalized
-  models hit 81 to 85% of the time. For the other 71.4% of learners, every
-  model is within 3 points of popularity.
-- Course combinations are reliable only inside an institution. Rules
-  within one institution have a median confidence of 0.59 and mostly
-  reproduce published specializations. Across institutions the median
-  confidence is 0.10, and only 11 of 829 rules pass the significance,
-  stability and identity tests.
-- Star ratings add nothing. 78.5% of reviews give five stars, and
-  models trained on ratings do no better than those trained on the bare
-  fact of a review. Explicit ALS reproduces the popularity list.
+![Hit rate under the three evaluation protocols](figures/fig12_protocols.png)
 
 ## Data
 
 [Course Reviews on Coursera](https://www.kaggle.com/datasets/imuhammad/course-reviews-on-coursera)
-(Kaggle, 2020): two CSV files collected from public course pages.
+(Kaggle, 2020) has two CSV files collected from public course pages:
 
-- `Coursera_reviews.csv`: 1,454,711 rows of reviewer name, course,
-  stars, date and review text.
-- `Coursera_courses.csv`: 623 courses with their institution.
+- `Coursera_reviews.csv`: 1,454,711 rows of reviewer name, course, stars,
+  date and review text
+- `Coursera_courses.csv`: 623 courses with their institution
 
-After cleaning, 519,947 distinct reviews remain under 287,808 names, for
-604 courses, dated 7 August 2015 to 10 October 2020.
+After cleaning, 519,947 distinct reviews remain under 287,808 names, for 604
+courses dated 7 August 2015 to 10 October 2020. The data is not stored in
+this repository.
 
-Two properties of the data drive most of the design:
-
-- No learner IDs. Reviewers are identified only by a display name,
-  often a first name and an initial, so one name can stand for several
-  people. Names that review the same course
-  twice, or more courses than 99% of names, are treated as shared and
-  removed (5,828 names). 71,802 learners with at least two courses remain.
-- Every row appears three times. 89.6% of distinct rows occur exactly
-  three times in the raw file, so the data is deduplicated before anything
-  else.
-
-The data is not stored in this repository.
+Two quirks of the files shape the design. Most rows appear exactly three
+times, so everything starts with deduplication. There are also no learner
+IDs, only display names, so one name can stand for several people. A name
+that reviews the same course twice, or more courses than 99% of names, is
+treated as shared and removed. The filter looks at each name without its
+held-out course, so whether a learner is kept never depends on the answer
+the models must predict. It removes 5,568 names and leaves 72,062 learners
+with at least two courses.
 
 ## Method
 
-1. **Staging.** One Spark pass reads the CSVs with an explicit schema and
-   writes Parquet, with a 64-bit hash per row for deduplication. Nulls and
-   value ranges are checked.
-2. **Split.** Each learner's latest review is the test target. 20% of
-   learners, chosen by a seeded hash, are used only for tuning; results are
-   reported on the other 80%.
-3. **Patterns.** FP-Growth finds frequent course sets and association rules;
-   PrefixSpan finds the order in which courses are reviewed. Spark's
-   FP-Growth output is cross-checked against PyFIM.
-4. **Recommenders.** Popularity, association rules, item-based CF (implicit
-   and explicit) and ALS (implicit and explicit), all ranking the full
-   catalog with one shared tie-break.
-5. **Evaluation.** Hit rate@10 and NDCG@10 with bootstrap intervals, and
-   paired sign-flip randomization tests between models.
+1. Staging: one Spark pass reads the CSVs with an explicit schema and
+   writes Parquet with a 64-bit hash per row. Nulls, ranges and every later
+   step are checked by pass/fail tables in the notebook.
+2. Split: each learner's latest review is the target. A seeded hash sends
+   20% of learners to tuning and reports results on the other 80%.
+3. Patterns: FP-Growth finds frequent course sets and rules, cross-checked
+   against PyFIM, and PrefixSpan finds the order in which courses are taken.
+   Every reported rule is tested with Fisher's exact test at a Bonferroni
+   level and with stability selection over 100 half-samples.
+4. Recommenders: popularity, association rules, item-based CF and ALS
+   (implicit and explicit each), plus recent and institution popularity, a
+   last-course transition model, a Markov model, item kNN with a tuned
+   popularity exponent, RP3beta and EASE. Each has a tuning budget of a
+   similar size, searched coarse to fine.
+5. Evaluation: hit rate@10 and NDCG@10 over the full catalog, with
+   bootstrap intervals and sign-flip tests by target-course cluster, Holm
+   correction and equivalence tests (TOST) at a margin of 0.01.
 
 ## Robustness checks
 
 | Check | What it tests | Outcome |
 |---|---|---|
-| Leakage audit | How far the held-out review leaks into training and the identity filter | Bounds a 2.15-point bias; covers the leads over popularity and ALS, not rules over item CF |
-| Stricter identity cut (95th percentile) | Sensitivity to merged names | Hit rates move by at most 0.018; 96% of cross-institution rules disappear |
-| Global time split | One calendar cutoff instead of per-learner holdout | Rules stay first (0.213); ALS overtakes item CF |
-| Popularity-debiased samples | Accuracy on less popular targets | Rules fall from 1st to 5th |
-| Group-balanced average | Equal weight per history length and institution group | Rules fall to 4th |
-| Rule reliability | Fisher tests with Bonferroni correction, stability selection | 11 of 829 cross-institution rules hold |
-| Ablations | Popularity fill, rating encoding, ALS confidence, seeds and iterations | Rules 0.352 without the fill; ALS within 0.002 across seeds |
+| Leakage audit | Reviews after the target in training; names whose inclusion depends on the target | 29% of training rows postdate a target; the identity filter can shift a difference by at most about 0.005 |
+| Stricter identity cut | Sensitivity to merged names | Hit rates move by at most 0.017; 96% of cross-institution rules disappear |
+| Global time split, three cutoffs | One calendar cutoff with retuning | Markov, kNN and RP3beta lead; recent popularity beats ALS and item CF |
+| Popularity-debiased samples and weighting | Accuracy on less popular targets | ALS and row-normalized item CF lead; rules lose half their hit rate |
+| Group-balanced average | Equal weight per history length and institution group | Rules fall to ninth |
+| Rule reliability | Fisher tests, stability, survival at the strict cut | 208 within-institution and 11 cross-institution rules hold |
+| Ablations | Popularity fill, rating encoding, ALS confidence, seeds and iterations | No conclusion changes |
 
 ## Limitations
 
-- A review is not an enrollment. Its date can follow the start of a course
-  by weeks, and 5.3% of targets share a date with a training review.
-- The data ends in October 2020, and 52.2% of reviews are from 2020. Only
-  learners with at least two reviews are evaluated.
-- The time split uses a single cutoff, and learners were filtered on the
-  full log, including reviews after the cutoff.
-- Tuning budgets differ: rules got 14 settings, item-based CF 4, and the
-  ALS rank stopped at 64, the edge of its grid.
-- No model uses course content or review order, so moves to a new
-  institution can only be reached through popularity.
-- Spark ran in local mode on one server. Scoring after the split runs in
+- A review is not an enrollment, and its date can trail the course by
+  weeks. 5.3% of targets share a date with a training review.
+- The data ends in October 2020, half of it from 2020, and only learners
+  with at least two reviews are evaluated.
+- With 589 target courses, the clustered tests cannot separate models that
+  differ by less than about two points.
+- The confirmatory family is the six best models on the test set, so it is
+  post hoc.
+- No model uses course content, so moves to a new institution can only be
+  reached through popularity.
+- Spark ran in local mode on one machine. Scoring after the split runs in
   NumPy on the driver, which suits about 600 courses but not a much larger
   catalog.
 
 ## Reproducing the results
 
-Requirements: Python 3.12 and Java 17 or 21 for Spark. The Spark driver is
-set to 4 GB of memory.
+You need Python 3.12 and Java 17 or 21 for Spark. The reported run took
+about four hours on 16 cores under WSL2, most of it in ALS refits and
+retuning for the time split.
 
 ```bash
 git clone https://github.com/wafvocal/coursera-next-course-recommender.git
@@ -142,16 +153,15 @@ docker build -t nextcourse .
 docker run --rm -p 8888:8888 -v "$PWD/data:/app/data" nextcourse
 ```
 
-Download the two CSV files from the Kaggle page into `data/`, or with the
+Download the two CSV files from Kaggle into `data/`, for example with the
 Kaggle CLI:
 
 ```bash
 kaggle datasets download imuhammad/course-reviews-on-coursera -p data --unzip
 ```
 
-Then open `main.ipynb` and run all cells. The reported run took 17.7
-minutes on 4 Spark cores; tuning and the retuning for the time split take
-about half of that.
+Then open `main.ipynb` and run all cells, or run it headless with
+`papermill main.ipynb out.ipynb`.
 
 Every threshold, grid and seed is in
 [`nextcourse/config.py`](nextcourse/config.py). Three environment variables
@@ -163,9 +173,9 @@ override the defaults:
 | `NEXTCOURSE_MASTER` | `local[*]` | Spark master URL |
 | `NEXTCOURSE_WORK` | new folder in the system temp directory | Staged Parquet tables and checkpoints, deleted at the end |
 
-Seeds fix the splits, the tuning group and all resampling, and ALS uses a
-fixed number of blocks, so the results do not depend on the number of
-cores.
+Seeds fix the splits, the tuning group and all resampling. ALS factors can
+move slightly on a machine with a different number of cores, and every
+other number stays the same.
 
 ### Trying it without the Kaggle data
 
@@ -176,8 +186,8 @@ quirks (tripled rows, multi-line text, names shared by two learners):
 nextcourse-synth data --learners 2000
 ```
 
-The Spark tests run the pipeline stages on these files. The full notebook
-has not been run on them yet, and its numbers would mean nothing.
+The Spark tests run the pipeline on these files. The numbers mean nothing,
+but every stage runs.
 
 ## Tests
 
@@ -187,12 +197,13 @@ ruff check .
 pytest
 ```
 
-The 23 unit tests cover the metrics, the randomization test, ranking and
-tie-breaking, and the data generator. The 9 Spark tests run the real
-stages on synthetic data: CSV parsing, deduplication, the identity filter,
-both splits, FP-Growth against PyFIM and ALS reproducibility. They are
-skipped when no Java runtime is found. CI runs everything on each push
-against the pinned versions, and again inside the Docker image.
+The 49 tests cover the metrics, the clustered and Holm-corrected tests,
+SNIPS, ranking and tie-breaking, every baseline, and the data generator. The
+Spark tests run the real stages on synthetic data: CSV parsing,
+deduplication, the identity filter, the splits, FP-Growth against PyFIM and
+ALS reproducibility. They are skipped when no Java runtime is found. CI runs
+everything on each push against the pinned versions, and again inside the
+Docker image.
 
 ## Repository layout
 
@@ -204,7 +215,8 @@ nextcourse/
   preparation.py      Spark session, staging, deduplication, identity filter, splits
   mining.py           FP-Growth, PrefixSpan, rule tests, stability selection
   recommenders.py     popularity, rules, item-based CF, ALS, top-k ranking
-  evaluation.py       metrics, bootstrap, randomization tests, debiased samples
+  baselines.py        recency, institution, transition, Markov, kNN, RP3beta, EASE
+  evaluation.py       metrics, bootstrap, cluster tests, Holm, TOST, SNIPS
   study.py            tuning and scoring routines shared by the notebook
   checks.py           pass/fail tables run throughout the notebook
   synth.py            synthetic data in the Kaggle layout
@@ -222,13 +234,10 @@ This started as a lab for a Big Data and Cloud Computing course. The
 submitted version is kept in
 [BDCC-Lab-1](https://github.com/wafvocal/BDCC-Lab-1) and tagged here as
 [`v0-coursework`](https://github.com/wafvocal/coursera-next-course-recommender/tree/v0-coursework).
-Since then:
-
-- claims the evidence did not support were corrected;
-- the project runs from the public Kaggle data, or from synthetic data;
-- the code is an installable package with unit and Spark tests, CI and a
-  Docker image, and ALS results no longer depend on the machine.
-
-Work in progress adds stronger baselines with equal tuning budgets,
-time-based evaluation as the main protocol, and stricter statistics. The
-commit history after the tag shows each step.
+The lab compared six recommenders and concluded that association rules
+predicted the next course best. This version adds seven stronger baselines
+with comparable tuning, an identity filter that never sees the target,
+clustered and corrected tests, debiased and time-based evaluation, and
+tested, installable code. With those in place, the rules no longer come
+first, and no single model wins under every protocol. The commit history
+after the tag shows each step.
