@@ -244,3 +244,162 @@ def balanced_average(per_user, groups):
         })
     table = pd.DataFrame(rows).set_index("model")
     return table.sort_values("balanced_hit_rate", ascending=False)
+
+
+def _cluster_sums(diff, clusters):
+    """Sum of paired differences and learner count per cluster."""
+    codes, index = np.unique(clusters, return_inverse=True)
+    sums = np.bincount(index, weights=diff, minlength=len(codes))
+    counts = np.bincount(index, minlength=len(codes)).astype(np.float64)
+    return sums, counts
+
+
+def cluster_bootstrap_difference(first, second, clusters, n_boot, seed,
+                                 level=0.95):
+    """Bootstrap interval for a mean paired difference, by cluster.
+
+    Learners who share a held-out course are not independent: a model
+    that ranks that course well hits for all of them. Resampling whole
+    clusters (here, target courses) keeps that dependence, so the
+    interval is wider than a learner-level bootstrap when it matters.
+
+    Returns
+    -------
+    tuple of float
+        ``(mean_difference, low, high)``.
+    """
+    diff = np.asarray(first, float) - np.asarray(second, float)
+    sums, counts = _cluster_sums(diff, clusters)
+    rng = np.random.default_rng(seed)
+    n = len(sums)
+    stats = np.empty(n_boot)
+    for draw in range(n_boot):
+        pick = rng.integers(0, n, n)
+        stats[draw] = sums[pick].sum() / counts[pick].sum()
+    tail = (1.0 - level) / 2.0 * 100.0
+    low, high = np.percentile(stats, [tail, 100.0 - tail])
+    return diff.mean(), low, high
+
+
+def cluster_sign_flip(first, second, clusters, n_perm, seed, chunk=250):
+    """Paired sign-flip test that flips whole clusters together.
+
+    Under the null hypothesis the two models are exchangeable within
+    each cluster, so the summed difference of every cluster changes
+    sign at random. The p-value includes the observed arrangement, so
+    its floor is ``1 / (n_perm + 1)``.
+
+    Returns
+    -------
+    tuple of float
+        ``(mean_difference, p_value)``.
+    """
+    diff = np.asarray(first, float) - np.asarray(second, float)
+    sums, _ = _cluster_sums(diff, clusters)
+    observed = abs(sums.sum())
+    rng = np.random.default_rng(seed)
+    extreme = 0
+    for start in range(0, n_perm, chunk):
+        size = min(chunk, n_perm - start)
+        signs = rng.choice((-1.0, 1.0), size=(size, len(sums)))
+        extreme += int((np.abs(signs @ sums) >= observed - 1e-12).sum())
+    return diff.mean(), (extreme + 1) / (n_perm + 1)
+
+
+def holm(pvalues):
+    """Holm step-down adjusted p-values (family-wise error)."""
+    p = np.asarray(pvalues, float)
+    order = np.argsort(p)
+    m = len(p)
+    adjusted = np.empty(m)
+    running = 0.0
+    for rank, idx in enumerate(order):
+        running = max(running, (m - rank) * p[idx])
+        adjusted[idx] = min(running, 1.0)
+    return adjusted
+
+
+def benjamini_hochberg(pvalues):
+    """Benjamini-Hochberg adjusted p-values (false discovery rate)."""
+    p = np.asarray(pvalues, float)
+    m = len(p)
+    order = np.argsort(p)[::-1]
+    adjusted = np.empty(m)
+    running = 1.0
+    for rank, idx in enumerate(order):
+        running = min(running, p[idx] * m / (m - rank))
+        adjusted[idx] = running
+    return adjusted
+
+
+def compare_pairs(per_user, pairs, clusters, n_boot, n_perm, seed,
+                  margin=0.01, metric=0):
+    """Paired comparisons with cluster intervals, Holm and equivalence.
+
+    For each ``(first, second)`` pair the table gives the mean
+    difference in hit rate (``metric=0``) or NDCG (``metric=1``), its
+    95% cluster bootstrap interval, the cluster sign-flip p-value, the
+    Holm-adjusted p-value over the pairs given, and a two one-sided
+    tests (TOST) verdict: the models are called equivalent when the
+    90% interval lies inside ``(-margin, margin)``.
+
+    Returns
+    -------
+    pandas.DataFrame
+    """
+    rows = []
+    for first, second in pairs:
+        a, b = per_user[first][metric], per_user[second][metric]
+        diff, low, high = cluster_bootstrap_difference(
+            a, b, clusters, n_boot, seed)
+        _, low90, high90 = cluster_bootstrap_difference(
+            a, b, clusters, n_boot, seed, level=0.90)
+        _, p = cluster_sign_flip(a, b, clusters, n_perm, seed)
+        rows.append({"first": first, "second": second, "difference": diff,
+                     "low": low, "high": high, "p": p,
+                     "equivalent": bool(-margin < low90 and high90 < margin)})
+    table = pd.DataFrame(rows)
+    table.insert(table.columns.get_loc("p") + 1, "p_holm", holm(table["p"]))
+    return table
+
+
+def snips(values, weights):
+    """Self-normalized weighted mean and its effective sample size.
+
+    Returns
+    -------
+    tuple of float
+        ``(estimate, effective_sample_size)``, where the effective size
+        is ``(sum w)^2 / sum w^2``.
+    """
+    w = np.asarray(weights, float)
+    v = np.asarray(values, float)
+    return float((w * v).sum() / w.sum()), float(w.sum() ** 2 / (w ** 2).sum())
+
+
+def inverse_popularity_estimates(per_user, target_popularity,
+                                 powers=(0.5, 1.0), clip=None):
+    """Hit rate reweighted by ``1 / n(target)^power`` for every model.
+
+    The direct estimator behind :func:`debiased_samples`, without the
+    sampling noise. Several powers show how sensitive the order is to
+    the weighting; ``clip`` caps the largest weights at that quantile.
+
+    Returns
+    -------
+    pandas.DataFrame
+        Models by power, with ``attrs["ess"]`` per power.
+    """
+    eligible = target_popularity > 0
+    table, ess = {}, {}
+    for power in powers:
+        w = 1.0 / target_popularity[eligible] ** power
+        if clip is not None:
+            w = np.minimum(w, np.quantile(w, clip))
+        column = {}
+        for name, (hit, _) in per_user.items():
+            column[name], ess[power] = snips(hit[eligible], w)
+        table[f"power {power:g}"] = column
+    frame = pd.DataFrame(table)
+    frame.attrs["ess"] = ess
+    return frame.sort_values(frame.columns[-1], ascending=False)

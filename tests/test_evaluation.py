@@ -68,3 +68,49 @@ def test_paired_permutation_is_symmetric():
 def test_catalog_coverage():
     recs = np.array([[0, 1], [1, 2]])
     assert ev.catalog_coverage(recs, 6) == pytest.approx(0.5)
+
+
+def test_cluster_bootstrap_contains_difference_and_widens():
+    rng = np.random.default_rng(0)
+    clusters = np.repeat(np.arange(40), 25)
+    shift = rng.normal(0, 0.3, 40)[clusters]
+    a = (rng.random(1000) < 0.5 + shift.clip(-0.4, 0.4)).astype(float)
+    b = (rng.random(1000) < 0.5).astype(float)
+    diff, low, high = ev.cluster_bootstrap_difference(
+        a, b, clusters, 500, 1)
+    assert low <= diff <= high
+    flat_low, flat_high = ev.bootstrap_interval(a - b, 500, 1)
+    assert high - low > flat_high - flat_low
+
+
+def test_cluster_sign_flip_floor_and_null():
+    a = np.ones(200)
+    b = np.zeros(200)
+    clusters = np.arange(200) % 50
+    _, p = ev.cluster_sign_flip(a, b, clusters, 999, 3)
+    assert p == pytest.approx(1 / 1000)
+    _, p_same = ev.cluster_sign_flip(a, a, clusters, 999, 3)
+    assert p_same == 1.0
+
+
+def test_holm_and_bh_known_values():
+    p = [0.01, 0.04, 0.03]
+    assert np.allclose(ev.holm(p), [0.03, 0.06, 0.06])
+    assert np.allclose(ev.benjamini_hochberg(p), [0.03, 0.04, 0.04])
+
+
+def test_compare_pairs_calls_identical_models_equivalent():
+    rng = np.random.default_rng(5)
+    hit = (rng.random(2000) < 0.3).astype(float)
+    per_user = {"a": (hit, hit), "b": (hit.copy(), hit.copy())}
+    table = ev.compare_pairs(per_user, [("a", "b")],
+                                     np.arange(2000) % 100, 200, 199, 1)
+    assert table.loc[0, "equivalent"]
+    assert table.loc[0, "difference"] == 0
+
+
+def test_snips_effective_sample_size():
+    est, ess = ev.snips([1, 0, 1, 0], [1, 1, 1, 1])
+    assert est == 0.5 and ess == 4
+    _, ess_skew = ev.snips([1, 0], [9, 1])
+    assert ess_skew < 2
