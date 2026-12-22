@@ -7802,7 +7802,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h1 id="What-to-Take-Next:-Mining-Course-Co-Reviews-for-Coursera-Learning-Paths">What to Take Next: Mining Course Co-Reviews for Coursera Learning Paths<a class="anchor-link" href="#What-to-Take-Next:-Mining-Course-Co-Reviews-for-Coursera-Learning-Paths">¶</a></h1>
+<h1 id="Predicting-a-Learner's-Next-Coursera-Course-from-Co-Reviews:-Thirteen-Recommenders-under-Identity,-Popularity-and-Temporal-Checks">Predicting a Learner's Next Coursera Course from Co-Reviews: Thirteen Recommenders under Identity, Popularity and Temporal Checks<a class="anchor-link" href="#Predicting-a-Learner's-Next-Coursera-Course-from-Co-Reviews:-Thirteen-Recommenders-under-Identity,-Popularity-and-Temporal-Checks">¶</a></h1>
 </div>
 </div>
 </div>
@@ -7813,7 +7813,7 @@ a.anchor-link {
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Abstract">Abstract<a class="anchor-link" href="#Abstract">¶</a></h2><p>Coursera course pages show average star ratings, but 78.5% of the 519,947 distinct reviews in a public log of the platform give five stars, so the ratings barely separate courses. We ask whether the courses that learners review together can reliably predict the next course a learner reviews. After removing triplicated rows and 5,568 reviewer names that most likely merge several people, 72,062 learners remain, and each learner's latest review is held out. FP-Growth and PrefixSpan in Spark recover published specializations as strong, ordered rules. Rules that cross institutions are weak and fragile: only 11 of 842 pass tests of significance and stability and survive a stricter identity filter. Thirteen recommenders, each tuned on a separate 20% of the learners, are compared on full-catalog top-10 lists for 57,495 learners. RP3beta (36.4%), item kNN with a tuned popularity exponent (36.4%) and EASE (36.2%) find the next course most often, followed by association rules with tuned thresholds (35.6%), a Markov model over the last courses (35.3%) and item-based collaborative filtering (34.4%); a list of popular courses reaches 16.2%. When target courses are treated as clusters, no hit-rate difference among these six models survives a Holm correction, and the first three are equivalent within one percentage point. For the 71.5% of learners whose next course comes from a new institution, no model exceeds 18%. On test samples drawn against popularity, implicit alternating least squares and row-normalized collaborative filtering lead and the rules lose half of their hit rate, and a split by calendar date reorders the models again and shrinks their margin over popularity to between 2.6 and 6.7 percentage points. Co-reviews reproduce the course order of published specializations but add little for moves between institutions, and a comparison of recommenders on such a log should report debiased and time-split results next to the usual average.</p>
+<h2 id="Abstract">Abstract<a class="anchor-link" href="#Abstract">¶</a></h2><p>Coursera course pages show average star ratings, but 78.5% of the 519,947 distinct reviews in a public log of the platform give five stars, so the ratings barely separate courses. We ask whether the courses that learners review together can reliably predict the next course a learner reviews. After removing triplicated rows and 5,568 reviewer names that most likely merge several people, 72,062 learners remain, and each learner's latest review is held out. FP-Growth and PrefixSpan in Spark recover published specializations as strong, ordered rules. Rules that cross institutions are weak and fragile: only 11 of 842 pass tests of significance and stability and survive a stricter identity filter. Thirteen recommenders, each tuned on a separate 20% of the learners, are compared on full-catalog top-10 lists for 57,495 learners. RP3beta (36.4%), item kNN with a tuned popularity exponent (36.4%) and EASE (36.2%) find the next course most often, followed by association rules with tuned thresholds (35.6%), a Markov model over the last courses (35.3%) and item-based collaborative filtering (34.4%); a list of popular courses reaches 16.2%. When target courses are treated as clusters and all 78 pairs are corrected by the Holm method, every personalized model except explicit ALS beats the popularity lists, no difference among these six models is significant, and the first three are equivalent within one percentage point. When the next course comes from an institution the learner already knows, item-based collaborative filtering finds it for 85.4% of learners, but the most reviewed courses of that institution alone reach 84.3%, and the difference is not significant. For the other 71.5% of learners, whose next course comes from a new institution, no model exceeds 18%. On test samples drawn against popularity, implicit alternating least squares and row-normalized collaborative filtering lead and the rules lose half of their hit rate, and a split by calendar date reorders the models again and shrinks their margin over popularity to between 2.6 and 6.7 percentage points. Co-reviews reproduce the course order of published specializations but show no detectable gain over institution popularity within an institution and add little for moves between institutions, and a comparison of recommenders on such a log should report debiased and time-split results next to the usual average.</p>
 <p><strong>Keywords:</strong> sequential recommendation; data leakage; frequent itemset mining; association rules; sequential patterns; collaborative filtering; alternating least squares; implicit feedback; imbalance; Apache Spark; course recommendation</p>
 </div>
 </div>
@@ -8211,8 +8211,8 @@ a.anchor-link {
 </tr>
 <tr>
 <td>Bootstrap resamples; sign-flip permutations</td>
-<td>1,000; 5,000</td>
-<td>Fixed</td>
+<td>1,000; 5,000 for learner-level results, 10,000; 100,000 for the confirmatory family</td>
+<td>Fixed; Appendix A gives the reasons</td>
 </tr>
 <tr>
 <td>Seeds: main run; ALS checks; drawn learner</td>
@@ -8303,7 +8303,7 @@ a.anchor-link {
 <p>Each evaluated learner has one target, ranked at position $\pi_u$ among all courses of the training catalog, as Krichene and Rendle (2021) recommend. With $K = 10$, the two metrics, hit rate and NDCG, are defined by Equation (6):</p>
 <p>$$\mathrm{HR@}K = \frac{1}{|U|}\sum_{u \in U} \mathbb{1}[\pi_u \le K], \qquad \mathrm{NDCG@}K = \frac{1}{|U|}\sum_{u \in U} \frac{\mathbb{1}[\pi_u \le K]}{\log_2(\pi_u + 1)}, \tag{6}$$</p>
 <p>where, in the formulation of Järvelin and Kekäläinen (2002) and of the course (Alis, n.d.-c), the ideal gain equals 1 because each learner has one relevant course. Uncertainty is reported as 95% percentile bootstrap intervals, computed from 1,000 resamples of the evaluated learners drawn with replacement. Differences between two models are tested with a two-sided paired randomization test that flips the sign of each learner's difference 5,000 times, the test that Smucker et al. (2007) recommend, so the smallest attainable p-value is 0.0002.</p>
-<p>Learners who share a target course are not independent, because a model that ranks that course well hits for all of them. The confirmatory comparisons of Section 6.4 therefore treat target courses as clusters. Intervals for a paired difference come from 1,000 resamples of whole clusters, and the sign-flip test flips the summed difference of each cluster rather than of each learner. The comparisons among the six models with the highest test hit rate form one family per metric, so the family is chosen after seeing the results and is post hoc, and their p-values are adjusted by the method of Holm (1979). A pair counts as equivalent when the 90% interval of its difference lies within one percentage point on either side of zero, the two one-sided tests procedure of Schuirmann (1987) with a smallest effect of interest of 0.01, about 3% of the leading hit rates and close to the half-width of a learner-level 95% interval. A p-value reported as 0.0002 is the floor of the test and means that none of the 5,000 flipped arrangements was as extreme as the observed one. The other tests in the report treat learners as independent. They are exploratory, are not adjusted and overstate significance when learners share a target, so they are reported as learner-level results. The popularity-debiased view of Section 7.4 is also estimated directly, by weighting each learner by $1/n_j^{\gamma}$ for target popularity $n_j$ and normalizing the weights (self-normalized inverse propensity scoring), with $\gamma$ of 0.5 and 1, and at $\gamma = 1$ also with the weights capped at their 99th percentile. The effective sample size $(\sum w)^2 / \sum w^2$ shows how many learners such a weighted average rests on.</p>
+<p>Learners who share a target course are not independent, because a model that ranks that course well hits for all of them. The confirmatory comparisons of Section 6.4 therefore treat target courses as clusters. Intervals for a paired difference come from 10,000 resamples of whole clusters, and the sign-flip test flips the summed difference of each cluster rather than of each learner, 100,000 times, so that the Monte Carlo error of a p-value near the 0.05 level after correction stays small. The family is exhaustive: every pair of the thirteen models, 78 pairs for hit rate and 78 for NDCG, with the p-values of each metric adjusted by the method of Holm (1979). An earlier run on the same data tested only the six models with the highest test scores. The family was widened after that run, so it was not registered in advance, but because it holds every pair, no comparison in it was selected by its result. The wider family costs power. A pair counts as equivalent when the 90% interval of its difference lies within one percentage point on either side of zero, the two one-sided tests procedure of Schuirmann (1987) with a smallest effect of interest of 0.01, about 3% of the leading hit rates and close to the half-width of a learner-level 95% interval. In the learner-level tests, a p-value reported as 0.0002 is the floor of the test and means that none of the 5,000 flipped arrangements was as extreme as the observed one. The other tests in the report treat learners as independent. They are exploratory, are not adjusted and overstate significance when learners share a target, so they are reported as learner-level results. The popularity-debiased view of Section 7.4 is also estimated directly, by weighting each learner by $1/n_j^{\gamma}$ for target popularity $n_j$ and normalizing the weights (self-normalized inverse propensity scoring), with $\gamma$ of 0.5 and 1, and at $\gamma = 1$ also with the weights capped at their 99th percentile. The effective sample size $(\sum w)^2 / \sum w^2$ shows how many learners such a weighted average rests on. Differences between two weighted estimates get the same cluster bootstrap, because at $\gamma = 1$ every target course carries the same total weight and the estimate rests on courses rather than on learners.</p>
 </div>
 </div>
 </div>
@@ -8737,6 +8737,14 @@ report means, bootstrap intervals, paired tests; rerun for Table 2
 <tr>
 <th>n_perm</th>
 <td>5000</td>
+</tr>
+<tr>
+<th>confirm_boot</th>
+<td>10000</td>
+</tr>
+<tr>
+<th>confirm_perm</th>
+<td>100000</td>
 </tr>
 <tr>
 <th>sesoi</th>
@@ -13009,22 +13017,46 @@ Item CF, implicit minus Item CF, explicit: hit-rate difference +0.0005, p = 0.34
 <div class="jp-InputPrompt jp-InputArea-prompt">In [24]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Confirmatory comparisons among the six best models</span>
-<span class="c1"># Learners who share a target course are resampled and sign-flipped</span>
-<span class="c1"># together. Holm adjusts over the 15 pairs of each metric; a pair is</span>
-<span class="c1"># called equivalent when its 90% interval lies within the margin.</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Confirmatory comparisons, fixed before the run: every pair of the</span>
+<span class="c1"># thirteen models, for hit rate and for NDCG. Learners who share a</span>
+<span class="c1"># target course are resampled and sign-flipped together, Holm adjusts</span>
+<span class="c1"># over the 78 pairs of each metric, and a pair is equivalent when its</span>
+<span class="c1"># 90% interval lies within the margin. Pairs are only oriented by the</span>
+<span class="c1"># test order, so that most differences are positive.</span>
 <span class="n">clusters</span> <span class="o">=</span> <span class="n">main</span><span class="p">[</span><span class="s2">"targets"</span><span class="p">]</span>
-<span class="n">leaders</span> <span class="o">=</span> <span class="n">wide</span><span class="o">.</span><span class="n">index</span><span class="p">[:</span><span class="mi">6</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
-<span class="n">pairs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">combinations</span><span class="p">(</span><span class="n">leaders</span><span class="p">,</span> <span class="mi">2</span><span class="p">))</span>
+<span class="n">pairs</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">itertools</span><span class="o">.</span><span class="n">combinations</span><span class="p">(</span><span class="n">wide</span><span class="o">.</span><span class="n">index</span><span class="o">.</span><span class="n">tolist</span><span class="p">(),</span> <span class="mi">2</span><span class="p">))</span>
 <span class="n">confirm</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">concat</span><span class="p">({</span>
     <span class="n">label</span><span class="p">:</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">compare_pairs</span><span class="p">(</span>
-        <span class="n">combined</span><span class="p">,</span> <span class="n">pairs</span><span class="p">,</span> <span class="n">clusters</span><span class="p">,</span> <span class="n">CFG</span><span class="o">.</span><span class="n">n_boot</span><span class="p">,</span> <span class="n">CFG</span><span class="o">.</span><span class="n">n_perm</span><span class="p">,</span> <span class="n">CFG</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span>
-        <span class="n">margin</span><span class="o">=</span><span class="n">CFG</span><span class="o">.</span><span class="n">sesoi</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="n">slot</span><span class="p">)</span>
+        <span class="n">combined</span><span class="p">,</span> <span class="n">pairs</span><span class="p">,</span> <span class="n">clusters</span><span class="p">,</span> <span class="n">CFG</span><span class="o">.</span><span class="n">confirm_boot</span><span class="p">,</span> <span class="n">CFG</span><span class="o">.</span><span class="n">confirm_perm</span><span class="p">,</span>
+        <span class="n">CFG</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span> <span class="n">margin</span><span class="o">=</span><span class="n">CFG</span><span class="o">.</span><span class="n">sesoi</span><span class="p">,</span> <span class="n">metric</span><span class="o">=</span><span class="n">slot</span><span class="p">)</span>
     <span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">slot</span> <span class="ow">in</span> <span class="p">((</span><span class="s2">"hit rate"</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span> <span class="p">(</span><span class="s2">"NDCG"</span><span class="p">,</span> <span class="mi">1</span><span class="p">))</span>
-<span class="p">})</span>
-<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"target-course clusters: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">clusters</span><span class="p">))</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> | margin: "</span>
-      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">CFG</span><span class="o">.</span><span class="n">sesoi</span><span class="si">}</span><span class="s2"> | p-value floor: </span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">CFG</span><span class="o">.</span><span class="n">n_perm</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
-<span class="n">confirm</span>
+<span class="p">})</span><span class="o">.</span><span class="n">droplevel</span><span class="p">(</span><span class="mi">1</span><span class="p">)</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"metric"</span><span class="p">)</span><span class="o">.</span><span class="n">reset_index</span><span class="p">()</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"target-course clusters: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">np</span><span class="o">.</span><span class="n">unique</span><span class="p">(</span><span class="n">clusters</span><span class="p">))</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> | pairs per "</span>
+      <span class="sa">f</span><span class="s2">"metric: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">pairs</span><span class="p">)</span><span class="si">}</span><span class="s2"> | margin: </span><span class="si">{</span><span class="n">CFG</span><span class="o">.</span><span class="n">sesoi</span><span class="si">}</span><span class="s2"> | p-value floor: "</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="mi">1</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="p">(</span><span class="n">CFG</span><span class="o">.</span><span class="n">confirm_perm</span><span class="w"> </span><span class="o">+</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="si">:</span><span class="s2">.6f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">confirm</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"metric"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">agg</span><span class="p">(</span>
+    <span class="n">pairs</span><span class="o">=</span><span class="p">(</span><span class="s2">"p"</span><span class="p">,</span> <span class="s2">"size"</span><span class="p">),</span>
+    <span class="n">significant_after_holm</span><span class="o">=</span><span class="p">(</span><span class="s2">"p_holm"</span><span class="p">,</span> <span class="k">lambda</span> <span class="n">s</span><span class="p">:</span> <span class="nb">int</span><span class="p">((</span><span class="n">s</span> <span class="o">&lt;</span> <span class="mf">0.05</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">())),</span>
+    <span class="n">equivalent</span><span class="o">=</span><span class="p">(</span><span class="s2">"equivalent"</span><span class="p">,</span> <span class="s2">"sum"</span><span class="p">)))</span>
+<span class="n">leaders</span> <span class="o">=</span> <span class="n">wide</span><span class="o">.</span><span class="n">index</span><span class="p">[:</span><span class="mi">6</span><span class="p">]</span><span class="o">.</span><span class="n">tolist</span><span class="p">()</span>
+<span class="n">among_leaders</span> <span class="o">=</span> <span class="n">confirm</span><span class="p">[</span><span class="s2">"first"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">leaders</span><span class="p">)</span> <span class="o">&amp;</span> <span class="n">confirm</span><span class="p">[</span><span class="s2">"second"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">leaders</span><span class="p">)</span>
+<span class="n">display</span><span class="p">(</span><span class="n">confirm</span><span class="p">[</span><span class="n">among_leaders</span><span class="p">]</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"metric"</span><span class="p">,</span> <span class="s2">"first"</span><span class="p">,</span> <span class="s2">"second"</span><span class="p">]))</span>
+<span class="c1"># Holm-adjusted p-values of every pair, then each model against popularity</span>
+<span class="k">for</span> <span class="n">label</span><span class="p">,</span> <span class="n">part</span> <span class="ow">in</span> <span class="n">confirm</span><span class="o">.</span><span class="n">groupby</span><span class="p">(</span><span class="s2">"metric"</span><span class="p">,</span> <span class="n">sort</span><span class="o">=</span><span class="kc">False</span><span class="p">):</span>
+    <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Holm-adjusted p-values, </span><span class="si">{</span><span class="n">label</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+    <span class="n">display</span><span class="p">(</span><span class="n">part</span><span class="o">.</span><span class="n">pivot</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="s2">"first"</span><span class="p">,</span> <span class="n">columns</span><span class="o">=</span><span class="s2">"second"</span><span class="p">,</span> <span class="n">values</span><span class="o">=</span><span class="s2">"p_holm"</span><span class="p">)</span>
+            <span class="o">.</span><span class="n">reindex</span><span class="p">(</span><span class="n">index</span><span class="o">=</span><span class="n">wide</span><span class="o">.</span><span class="n">index</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">],</span> <span class="n">columns</span><span class="o">=</span><span class="n">wide</span><span class="o">.</span><span class="n">index</span><span class="p">[</span><span class="mi">1</span><span class="p">:])</span>
+            <span class="o">.</span><span class="n">map</span><span class="p">(</span><span class="s2">"</span><span class="si">{:.4f}</span><span class="s2">"</span><span class="o">.</span><span class="n">format</span><span class="p">,</span> <span class="n">na_action</span><span class="o">=</span><span class="s2">"ignore"</span><span class="p">)</span><span class="o">.</span><span class="n">fillna</span><span class="p">(</span><span class="s2">""</span><span class="p">))</span>
+<span class="n">over_popularity</span> <span class="o">=</span> <span class="n">confirm</span><span class="p">[(</span><span class="n">confirm</span><span class="p">[</span><span class="s2">"second"</span><span class="p">]</span> <span class="o">==</span> <span class="n">study</span><span class="o">.</span><span class="n">BASELINE</span><span class="p">)</span>
+                          <span class="o">&amp;</span> <span class="p">(</span><span class="n">confirm</span><span class="p">[</span><span class="s2">"first"</span><span class="p">]</span> <span class="o">!=</span> <span class="n">study</span><span class="o">.</span><span class="n">PLANNED</span><span class="p">[</span><span class="s2">"als_explicit"</span><span class="p">])]</span>
+<span class="n">display</span><span class="p">(</span><span class="n">over_popularity</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"metric"</span><span class="p">,</span> <span class="s2">"first"</span><span class="p">])[</span>
+    <span class="p">[</span><span class="s2">"difference"</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">,</span> <span class="s2">"p_holm"</span><span class="p">]])</span>
+<span class="c1"># The two item CF variants differ only in using stars</span>
+<span class="n">stars</span> <span class="o">=</span> <span class="n">confirm</span><span class="p">[(</span><span class="n">confirm</span><span class="p">[</span><span class="s2">"first"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="n">study</span><span class="o">.</span><span class="n">PLANNED</span><span class="p">[</span><span class="s2">"cf_binary"</span><span class="p">],</span>
+                                        <span class="n">study</span><span class="o">.</span><span class="n">PLANNED</span><span class="p">[</span><span class="s2">"cf_stars"</span><span class="p">]]))</span>
+                <span class="o">&amp;</span> <span class="p">(</span><span class="n">confirm</span><span class="p">[</span><span class="s2">"second"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">([</span><span class="n">study</span><span class="o">.</span><span class="n">PLANNED</span><span class="p">[</span><span class="s2">"cf_binary"</span><span class="p">],</span>
+                                           <span class="n">study</span><span class="o">.</span><span class="n">PLANNED</span><span class="p">[</span><span class="s2">"cf_stars"</span><span class="p">]]))]</span>
+<span class="n">stars</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"metric"</span><span class="p">,</span> <span class="s2">"first"</span><span class="p">,</span> <span class="s2">"second"</span><span class="p">])</span>
 </pre></div>
 </div>
 </div>
@@ -13037,8 +13069,1136 @@ Item CF, implicit minus Item CF, explicit: hit-rate difference +0.0005, p = 0.34
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>target-course clusters: 589 | margin: 0.01 | p-value floor: 0.0002
+<pre>target-course clusters: 589 | pairs per metric: 78 | margin: 0.01 | p-value floor: 0.000010
 </pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>pairs</th>
+<th>significant_after_holm</th>
+<th>equivalent</th>
+</tr>
+<tr>
+<th>metric</th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>hit rate</th>
+<td>78</td>
+<td>37</td>
+<td>5</td>
+</tr>
+<tr>
+<th>NDCG</th>
+<td>78</td>
+<td>39</td>
+<td>7</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th></th>
+<th></th>
+<th>difference</th>
+<th>low</th>
+<th>high</th>
+<th>low90</th>
+<th>high90</th>
+<th>p</th>
+<th>p_holm</th>
+<th>equivalent</th>
+</tr>
+<tr>
+<th>metric</th>
+<th>first</th>
+<th>second</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th rowspan="15" valign="top">hit rate</th>
+<th rowspan="5" valign="top">RP3beta</th>
+<th>Item kNN, tuned exponent</th>
+<td>0.0003</td>
+<td>-0.0039</td>
+<td>0.0044</td>
+<td>-0.0032</td>
+<td>0.0038</td>
+<td>0.9009</td>
+<td>1.0000</td>
+<td>True</td>
+</tr>
+<tr>
+<th>EASE</th>
+<td>0.0026</td>
+<td>-0.0059</td>
+<td>0.0108</td>
+<td>-0.0045</td>
+<td>0.0095</td>
+<td>0.5511</td>
+<td>1.0000</td>
+<td>True</td>
+</tr>
+<tr>
+<th>Association rules</th>
+<td>0.0083</td>
+<td>-0.0024</td>
+<td>0.0192</td>
+<td>-0.0008</td>
+<td>0.0177</td>
+<td>0.1179</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Markov, last k courses</th>
+<td>0.0114</td>
+<td>-0.0038</td>
+<td>0.0260</td>
+<td>-0.0013</td>
+<td>0.0237</td>
+<td>0.1355</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Item CF, implicit</th>
+<td>0.0204</td>
+<td>0.0018</td>
+<td>0.0401</td>
+<td>0.0045</td>
+<td>0.0366</td>
+<td>0.0521</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th rowspan="4" valign="top">Item kNN, tuned exponent</th>
+<th>EASE</th>
+<td>0.0023</td>
+<td>-0.0059</td>
+<td>0.0108</td>
+<td>-0.0046</td>
+<td>0.0093</td>
+<td>0.6076</td>
+<td>1.0000</td>
+<td>True</td>
+</tr>
+<tr>
+<th>Association rules</th>
+<td>0.0080</td>
+<td>0.0002</td>
+<td>0.0159</td>
+<td>0.0015</td>
+<td>0.0148</td>
+<td>0.0327</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Markov, last k courses</th>
+<td>0.0111</td>
+<td>-0.0034</td>
+<td>0.0253</td>
+<td>-0.0009</td>
+<td>0.0228</td>
+<td>0.1321</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Item CF, implicit</th>
+<td>0.0201</td>
+<td>-0.0014</td>
+<td>0.0427</td>
+<td>0.0017</td>
+<td>0.0389</td>
+<td>0.0994</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th rowspan="3" valign="top">EASE</th>
+<th>Association rules</th>
+<td>0.0057</td>
+<td>-0.0080</td>
+<td>0.0189</td>
+<td>-0.0057</td>
+<td>0.0170</td>
+<td>0.4220</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Markov, last k courses</th>
+<td>0.0087</td>
+<td>-0.0041</td>
+<td>0.0220</td>
+<td>-0.0021</td>
+<td>0.0199</td>
+<td>0.1994</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Item CF, implicit</th>
+<td>0.0178</td>
+<td>-0.0033</td>
+<td>0.0396</td>
+<td>-0.0003</td>
+<td>0.0359</td>
+<td>0.1328</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th rowspan="2" valign="top">Association rules</th>
+<th>Markov, last k courses</th>
+<td>0.0031</td>
+<td>-0.0119</td>
+<td>0.0186</td>
+<td>-0.0097</td>
+<td>0.0163</td>
+<td>0.7128</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Item CF, implicit</th>
+<td>0.0121</td>
+<td>-0.0160</td>
+<td>0.0416</td>
+<td>-0.0121</td>
+<td>0.0364</td>
+<td>0.4509</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Markov, last k courses</th>
+<th>Item CF, implicit</th>
+<td>0.0090</td>
+<td>-0.0157</td>
+<td>0.0364</td>
+<td>-0.0121</td>
+<td>0.0313</td>
+<td>0.5575</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th rowspan="15" valign="top">NDCG</th>
+<th rowspan="5" valign="top">RP3beta</th>
+<th>Item kNN, tuned exponent</th>
+<td>0.0013</td>
+<td>-0.0013</td>
+<td>0.0038</td>
+<td>-0.0009</td>
+<td>0.0035</td>
+<td>0.3270</td>
+<td>1.0000</td>
+<td>True</td>
+</tr>
+<tr>
+<th>EASE</th>
+<td>0.0058</td>
+<td>-0.0003</td>
+<td>0.0126</td>
+<td>0.0007</td>
+<td>0.0115</td>
+<td>0.0708</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Association rules</th>
+<td>0.0103</td>
+<td>0.0027</td>
+<td>0.0181</td>
+<td>0.0039</td>
+<td>0.0169</td>
+<td>0.0037</td>
+<td>0.1421</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Markov, last k courses</th>
+<td>-0.0045</td>
+<td>-0.0147</td>
+<td>0.0060</td>
+<td>-0.0131</td>
+<td>0.0043</td>
+<td>0.4121</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Item CF, implicit</th>
+<td>0.0044</td>
+<td>-0.0080</td>
+<td>0.0171</td>
+<td>-0.0063</td>
+<td>0.0149</td>
+<td>0.5194</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th rowspan="4" valign="top">Item kNN, tuned exponent</th>
+<th>EASE</th>
+<td>0.0045</td>
+<td>-0.0010</td>
+<td>0.0111</td>
+<td>-0.0002</td>
+<td>0.0099</td>
+<td>0.1575</td>
+<td>1.0000</td>
+<td>True</td>
+</tr>
+<tr>
+<th>Association rules</th>
+<td>0.0090</td>
+<td>0.0026</td>
+<td>0.0156</td>
+<td>0.0036</td>
+<td>0.0146</td>
+<td>0.0016</td>
+<td>0.0640</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Markov, last k courses</th>
+<td>-0.0058</td>
+<td>-0.0158</td>
+<td>0.0045</td>
+<td>-0.0143</td>
+<td>0.0029</td>
+<td>0.2834</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Item CF, implicit</th>
+<td>0.0031</td>
+<td>-0.0104</td>
+<td>0.0169</td>
+<td>-0.0084</td>
+<td>0.0147</td>
+<td>0.6731</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th rowspan="3" valign="top">EASE</th>
+<th>Association rules</th>
+<td>0.0045</td>
+<td>-0.0026</td>
+<td>0.0113</td>
+<td>-0.0014</td>
+<td>0.0102</td>
+<td>0.2010</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Markov, last k courses</th>
+<td>-0.0103</td>
+<td>-0.0222</td>
+<td>0.0020</td>
+<td>-0.0205</td>
+<td>0.0001</td>
+<td>0.1053</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Item CF, implicit</th>
+<td>-0.0014</td>
+<td>-0.0170</td>
+<td>0.0143</td>
+<td>-0.0147</td>
+<td>0.0117</td>
+<td>0.8666</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th rowspan="2" valign="top">Association rules</th>
+<th>Markov, last k courses</th>
+<td>-0.0148</td>
+<td>-0.0273</td>
+<td>-0.0018</td>
+<td>-0.0255</td>
+<td>-0.0039</td>
+<td>0.0211</td>
+<td>0.7160</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Item CF, implicit</th>
+<td>-0.0059</td>
+<td>-0.0241</td>
+<td>0.0132</td>
+<td>-0.0215</td>
+<td>0.0100</td>
+<td>0.5514</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Markov, last k courses</th>
+<th>Item CF, implicit</th>
+<td>0.0089</td>
+<td>-0.0034</td>
+<td>0.0220</td>
+<td>-0.0016</td>
+<td>0.0198</td>
+<td>0.2133</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Holm-adjusted p-values, hit rate
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th>model</th>
+<th>Item kNN, tuned exponent</th>
+<th>EASE</th>
+<th>Association rules</th>
+<th>Markov, last k courses</th>
+<th>Item CF, implicit</th>
+<th>Transitions from last course</th>
+<th>Item CF, explicit</th>
+<th>ALS, implicit</th>
+<th>Institution popularity</th>
+<th>Recent popularity</th>
+<th>Popularity baseline</th>
+<th>ALS, explicit</th>
+</tr>
+<tr>
+<th>model</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>RP3beta</th>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.1996</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Item kNN, tuned exponent</th>
+<td></td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.2239</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>EASE</th>
+<td></td>
+<td></td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.1960</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Association rules</th>
+<td></td>
+<td></td>
+<td></td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Markov, last k courses</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Item CF, implicit</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>0.0013</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Transitions from last course</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Item CF, explicit</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>0.0013</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>ALS, implicit</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>0.0008</td>
+<td>0.0055</td>
+<td>0.0009</td>
+<td>0.0009</td>
+</tr>
+<tr>
+<th>Institution popularity</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>1.0000</td>
+<td>0.3652</td>
+<td>0.3652</td>
+</tr>
+<tr>
+<th>Recent popularity</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>1.0000</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<th>Popularity baseline</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>1.0000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Holm-adjusted p-values, NDCG
+</pre>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th>model</th>
+<th>Item kNN, tuned exponent</th>
+<th>EASE</th>
+<th>Association rules</th>
+<th>Markov, last k courses</th>
+<th>Item CF, implicit</th>
+<th>Transitions from last course</th>
+<th>Item CF, explicit</th>
+<th>ALS, implicit</th>
+<th>Institution popularity</th>
+<th>Recent popularity</th>
+<th>Popularity baseline</th>
+<th>ALS, explicit</th>
+</tr>
+<tr>
+<th>model</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>RP3beta</th>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.1421</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Item kNN, tuned exponent</th>
+<td></td>
+<td>1.0000</td>
+<td>0.0640</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>EASE</th>
+<td></td>
+<td></td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Association rules</th>
+<td></td>
+<td></td>
+<td></td>
+<td>0.7160</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Markov, last k courses</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Item CF, implicit</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.5680</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Transitions from last course</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>1.0000</td>
+<td>1.0000</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Item CF, explicit</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>0.4586</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>ALS, implicit</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Institution popularity</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>0.1524</td>
+<td>0.0131</td>
+<td>0.0131</td>
+</tr>
+<tr>
+<th>Recent popularity</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>1.0000</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<th>Popularity baseline</th>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td></td>
+<td>1.0000</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th></th>
+<th>difference</th>
+<th>low</th>
+<th>high</th>
+<th>p_holm</th>
+</tr>
+<tr>
+<th>metric</th>
+<th>first</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th rowspan="11" valign="top">hit rate</th>
+<th>RP3beta</th>
+<td>0.2022</td>
+<td>0.1433</td>
+<td>0.2629</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Item kNN, tuned exponent</th>
+<td>0.2019</td>
+<td>0.1446</td>
+<td>0.2615</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>EASE</th>
+<td>0.1996</td>
+<td>0.1401</td>
+<td>0.2612</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Association rules</th>
+<td>0.1939</td>
+<td>0.1417</td>
+<td>0.2486</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Markov, last k courses</th>
+<td>0.1908</td>
+<td>0.1346</td>
+<td>0.2496</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Item CF, implicit</th>
+<td>0.1818</td>
+<td>0.1086</td>
+<td>0.2553</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Transitions from last course</th>
+<td>0.1815</td>
+<td>0.1263</td>
+<td>0.2397</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Item CF, explicit</th>
+<td>0.1813</td>
+<td>0.1084</td>
+<td>0.2550</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>ALS, implicit</th>
+<td>0.1728</td>
+<td>0.0929</td>
+<td>0.2535</td>
+<td>0.0009</td>
+</tr>
+<tr>
+<th>Institution popularity</th>
+<td>0.0981</td>
+<td>0.0220</td>
+<td>0.1757</td>
+<td>0.3652</td>
+</tr>
+<tr>
+<th>Recent popularity</th>
+<td>0.0096</td>
+<td>-0.0620</td>
+<td>0.0851</td>
+<td>1.0000</td>
+</tr>
+<tr>
+<th rowspan="11" valign="top">NDCG</th>
+<th>RP3beta</th>
+<td>0.1638</td>
+<td>0.1196</td>
+<td>0.2067</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Item kNN, tuned exponent</th>
+<td>0.1625</td>
+<td>0.1189</td>
+<td>0.2052</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>EASE</th>
+<td>0.1580</td>
+<td>0.1149</td>
+<td>0.1997</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Association rules</th>
+<td>0.1535</td>
+<td>0.1136</td>
+<td>0.1928</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Markov, last k courses</th>
+<td>0.1683</td>
+<td>0.1200</td>
+<td>0.2155</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Item CF, implicit</th>
+<td>0.1594</td>
+<td>0.1054</td>
+<td>0.2120</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Transitions from last course</th>
+<td>0.1629</td>
+<td>0.1164</td>
+<td>0.2086</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Item CF, explicit</th>
+<td>0.1596</td>
+<td>0.1055</td>
+<td>0.2122</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>ALS, implicit</th>
+<td>0.1495</td>
+<td>0.0948</td>
+<td>0.2018</td>
+<td>0.0008</td>
+</tr>
+<tr>
+<th>Institution popularity</th>
+<td>0.0825</td>
+<td>0.0336</td>
+<td>0.1297</td>
+<td>0.0131</td>
+</tr>
+<tr>
+<th>Recent popularity</th>
+<td>0.0075</td>
+<td>-0.0246</td>
+<td>0.0396</td>
+<td>1.0000</td>
+</tr>
+</tbody>
+</table>
+</div>
 </div>
 </div>
 <div class="jp-OutputArea-child jp-OutputArea-executeResult">
@@ -13063,348 +14223,56 @@ Item CF, implicit minus Item CF, explicit: hit-rate difference +0.0005, p = 0.34
 <tr style="text-align: right;">
 <th></th>
 <th></th>
-<th>first</th>
-<th>second</th>
+<th></th>
 <th>difference</th>
 <th>low</th>
 <th>high</th>
+<th>low90</th>
+<th>high90</th>
 <th>p</th>
 <th>p_holm</th>
 <th>equivalent</th>
 </tr>
+<tr>
+<th>metric</th>
+<th>first</th>
+<th>second</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
 </thead>
 <tbody>
 <tr>
-<th rowspan="15" valign="top">hit rate</th>
-<th>0</th>
-<td>RP3beta</td>
-<td>Item kNN, tuned exponent</td>
-<td>0.0003</td>
-<td>-0.0036</td>
-<td>0.0046</td>
-<td>0.9030</td>
-<td>1.0000</td>
-<td>True</td>
-</tr>
-<tr>
-<th>1</th>
-<td>RP3beta</td>
-<td>EASE</td>
-<td>0.0026</td>
-<td>-0.0064</td>
-<td>0.0108</td>
-<td>0.5539</td>
-<td>1.0000</td>
-<td>True</td>
-</tr>
-<tr>
-<th>2</th>
-<td>RP3beta</td>
-<td>Association rules</td>
-<td>0.0083</td>
-<td>-0.0025</td>
-<td>0.0201</td>
-<td>0.1172</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>3</th>
-<td>RP3beta</td>
-<td>Markov, last k courses</td>
-<td>0.0114</td>
-<td>-0.0035</td>
-<td>0.0262</td>
-<td>0.1330</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>4</th>
-<td>RP3beta</td>
-<td>Item CF, implicit</td>
-<td>0.0204</td>
-<td>0.0009</td>
-<td>0.0398</td>
-<td>0.0526</td>
-<td>0.7363</td>
-<td>False</td>
-</tr>
-<tr>
-<th>5</th>
-<td>Item kNN, tuned exponent</td>
-<td>EASE</td>
-<td>0.0023</td>
-<td>-0.0064</td>
-<td>0.0117</td>
-<td>0.6029</td>
-<td>1.0000</td>
-<td>True</td>
-</tr>
-<tr>
-<th>6</th>
-<td>Item kNN, tuned exponent</td>
-<td>Association rules</td>
-<td>0.0080</td>
+<th>hit rate</th>
+<th>Item CF, implicit</th>
+<th>Item CF, explicit</th>
 <td>0.0005</td>
-<td>0.0166</td>
-<td>0.0350</td>
-<td>0.5249</td>
-<td>False</td>
-</tr>
-<tr>
-<th>7</th>
-<td>Item kNN, tuned exponent</td>
-<td>Markov, last k courses</td>
-<td>0.0111</td>
-<td>-0.0034</td>
-<td>0.0261</td>
-<td>0.1322</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>8</th>
-<td>Item kNN, tuned exponent</td>
-<td>Item CF, implicit</td>
-<td>0.0201</td>
-<td>-0.0027</td>
-<td>0.0426</td>
-<td>0.1014</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>9</th>
-<td>EASE</td>
-<td>Association rules</td>
-<td>0.0057</td>
-<td>-0.0085</td>
-<td>0.0198</td>
-<td>0.4233</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>10</th>
-<td>EASE</td>
-<td>Markov, last k courses</td>
-<td>0.0087</td>
-<td>-0.0038</td>
-<td>0.0214</td>
-<td>0.1988</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>11</th>
-<td>EASE</td>
-<td>Item CF, implicit</td>
-<td>0.0178</td>
-<td>-0.0033</td>
-<td>0.0388</td>
-<td>0.1332</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>12</th>
-<td>Association rules</td>
-<td>Markov, last k courses</td>
-<td>0.0031</td>
-<td>-0.0129</td>
-<td>0.0194</td>
-<td>0.7087</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>13</th>
-<td>Association rules</td>
-<td>Item CF, implicit</td>
-<td>0.0121</td>
-<td>-0.0179</td>
-<td>0.0409</td>
-<td>0.4481</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>14</th>
-<td>Markov, last k courses</td>
-<td>Item CF, implicit</td>
-<td>0.0090</td>
-<td>-0.0147</td>
-<td>0.0365</td>
-<td>0.5451</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th rowspan="15" valign="top">NDCG</th>
-<th>0</th>
-<td>RP3beta</td>
-<td>Item kNN, tuned exponent</td>
-<td>0.0013</td>
-<td>-0.0014</td>
-<td>0.0039</td>
-<td>0.3187</td>
-<td>1.0000</td>
-<td>True</td>
-</tr>
-<tr>
-<th>1</th>
-<td>RP3beta</td>
-<td>EASE</td>
-<td>0.0058</td>
-<td>-0.0002</td>
-<td>0.0123</td>
-<td>0.0732</td>
-<td>0.8782</td>
-<td>False</td>
-</tr>
-<tr>
-<th>2</th>
-<td>RP3beta</td>
-<td>Association rules</td>
-<td>0.0103</td>
-<td>0.0025</td>
-<td>0.0186</td>
-<td>0.0034</td>
-<td>0.0476</td>
-<td>False</td>
-</tr>
-<tr>
-<th>3</th>
-<td>RP3beta</td>
-<td>Markov, last k courses</td>
-<td>-0.0045</td>
-<td>-0.0140</td>
-<td>0.0065</td>
-<td>0.4115</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>4</th>
-<td>RP3beta</td>
-<td>Item CF, implicit</td>
-<td>0.0044</td>
-<td>-0.0085</td>
-<td>0.0165</td>
-<td>0.5249</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>5</th>
-<td>Item kNN, tuned exponent</td>
-<td>EASE</td>
-<td>0.0045</td>
-<td>-0.0009</td>
-<td>0.0110</td>
-<td>0.1570</td>
-<td>1.0000</td>
-<td>True</td>
-</tr>
-<tr>
-<th>6</th>
-<td>Item kNN, tuned exponent</td>
-<td>Association rules</td>
-<td>0.0090</td>
-<td>0.0027</td>
-<td>0.0158</td>
-<td>0.0016</td>
-<td>0.0240</td>
-<td>False</td>
-</tr>
-<tr>
-<th>7</th>
-<td>Item kNN, tuned exponent</td>
-<td>Markov, last k courses</td>
-<td>-0.0058</td>
-<td>-0.0155</td>
-<td>0.0047</td>
-<td>0.2843</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>8</th>
-<td>Item kNN, tuned exponent</td>
-<td>Item CF, implicit</td>
-<td>0.0031</td>
-<td>-0.0109</td>
-<td>0.0167</td>
-<td>0.6737</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>9</th>
-<td>EASE</td>
-<td>Association rules</td>
-<td>0.0045</td>
-<td>-0.0029</td>
-<td>0.0117</td>
-<td>0.2026</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>10</th>
-<td>EASE</td>
-<td>Markov, last k courses</td>
-<td>-0.0103</td>
-<td>-0.0220</td>
-<td>0.0025</td>
-<td>0.1056</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>11</th>
-<td>EASE</td>
-<td>Item CF, implicit</td>
-<td>-0.0014</td>
-<td>-0.0171</td>
-<td>0.0146</td>
-<td>0.8728</td>
-<td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>12</th>
-<td>Association rules</td>
-<td>Markov, last k courses</td>
-<td>-0.0148</td>
-<td>-0.0272</td>
 <td>-0.0017</td>
-<td>0.0184</td>
-<td>0.2392</td>
-<td>False</td>
+<td>0.0028</td>
+<td>-0.0013</td>
+<td>0.0024</td>
+<td>0.6802</td>
+<td>1.0000</td>
+<td>True</td>
 </tr>
 <tr>
-<th>13</th>
-<td>Association rules</td>
-<td>Item CF, implicit</td>
-<td>-0.0059</td>
-<td>-0.0258</td>
-<td>0.0126</td>
-<td>0.5517</td>
+<th>NDCG</th>
+<th>Item CF, implicit</th>
+<th>Item CF, explicit</th>
+<td>-0.0002</td>
+<td>-0.0011</td>
+<td>0.0008</td>
+<td>-0.0009</td>
+<td>0.0006</td>
+<td>0.7357</td>
 <td>1.0000</td>
-<td>False</td>
-</tr>
-<tr>
-<th>14</th>
-<td>Markov, last k courses</td>
-<td>Item CF, implicit</td>
-<td>0.0089</td>
-<td>-0.0029</td>
-<td>0.0223</td>
-<td>0.2080</td>
-<td>1.0000</td>
-<td>False</td>
+<td>True</td>
 </tr>
 </tbody>
 </table>
@@ -13420,7 +14288,7 @@ Item CF, implicit minus Item CF, explicit: hit-rate difference +0.0005, p = 0.34
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><em>Table 23. (a) Hit rate@10 and NDCG@10 of all thirteen recommenders on the evaluated learners, with 95% bootstrap intervals. (b) Hit-rate difference of each additional baseline from the tuned rules and from implicit item CF, with paired randomization p-values over learners. (c) Validation hit rate of item kNN by popularity exponent $a$ and shrinkage $s$. (d) Settings tried per model during tuning, and the selected settings. (e) Confirmatory comparisons of the six best models with target courses as clusters: difference, 95% cluster-bootstrap interval, cluster sign-flip p-value, Holm-adjusted p-value and the equivalence verdict at a margin of 0.01.</em></p>
+<p><em>Table 23. (a) Hit rate@10 and NDCG@10 of all thirteen recommenders on the evaluated learners, with 95% bootstrap intervals. (b) Hit-rate difference of each additional baseline from the tuned rules and from implicit item CF, with paired randomization p-values over learners. (c) Validation hit rate of item kNN by popularity exponent $a$ and shrinkage $s$. (d) Settings tried per model during tuning, and the selected settings. (e) Confirmatory comparisons over all 78 pairs of models per metric, with target courses as clusters: the number of significant and of equivalent pairs; for the six best models, the difference, its 95% and 90% cluster-bootstrap intervals, the cluster sign-flip p-value, the Holm-adjusted p-value and the equivalence verdict at a margin of 0.01; the adjusted p-value of every pair; each model against popularity; and item CF with and without stars.</em></p>
 </div>
 </div>
 </div>
@@ -13431,8 +14299,9 @@ Item CF, implicit minus Item CF, explicit: hit-rate difference +0.0005, p = 0.34
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Three of the seven baselines find the next course more often than the tuned rules (Table 23a). RP3beta reaches a hit rate of 0.364, item kNN with a tuned exponent 0.364 and EASE 0.362, against 0.356 for the rules, and the Markov model follows at 0.353. Treated as independent learners, each of these leads over the rules has $p \le 0.0002$ (Table 23b), and all three score about 0.02 above item CF on implicit feedback. Learners who share a target course are not independent, however. With the 589 target courses as clusters (Table 23e), no hit-rate difference among the six best models survives the Holm correction; the smallest adjusted p-value is 0.52, for item kNN over the rules. RP3beta, item kNN and EASE pass the equivalence test with one another at a margin of one percentage point, although the RP3beta and item kNN pairs with EASE pass by little. Two unadjusted 95% intervals exclude zero (item kNN over the rules and RP3beta over item CF), but neither pair survives the Holm correction, and the other pairs are neither shown different nor equivalent. Under NDCG, RP3beta and item kNN score above the rules after the correction (by 0.010 and 0.009, adjusted $p = 0.048$ and 0.024); with 5,000 sign flips the first of these is borderline, since its Monte Carlo error is about 0.01. The Markov model has the highest NDCG of all (0.247) without a significant lead.</p>
-<p>The kNN grid explains the gap between the rules and item CF (Table 23c). At every shrinkage, hit rate rises from an exponent of 0 to a peak at 0.75 (0.364 to 0.365) and falls slightly at 1 (about 0.358), the value at which the score equals rule confidence; cosine, at 0.5, reaches 0.345 to 0.358. The two models of Table 19 thus sit on either side of a single optimum in how strongly the score favors popular candidates. The transition model, which uses only the latest course, ties with item CF in hit rate (0.344, $p = 0.89$) and has a higher NDCG (0.242), so most of the information in a history lies in its last course. Institution popularity (0.260) and recent popularity (0.172) beat the global popularity list but stay far below every personalized model. The tuning budgets are close: the rules, implicit ALS, item kNN, the Markov model and RP3beta tried 12 to 16 settings each, EASE seven and each item CF variant four (Table 23d).</p>
+<p>Three of the seven baselines find the next course more often than the tuned rules (Table 23a). RP3beta reaches a hit rate of 0.364, item kNN with a tuned exponent 0.364 and EASE 0.362, against 0.356 for the rules, and the Markov model follows at 0.353. Treated as independent learners, each of these leads over the rules has $p \le 0.0002$ (Table 23b), and all three score about 0.02 above item CF on implicit feedback. Learners who share a target course are not independent, however. With the 589 target courses as clusters, 37 of the 78 hit-rate pairs and 39 of the 78 NDCG pairs are significant after the Holm correction (Table 23e), and they divide the models into two groups. The nine personalized models (all except the three popularity lists and explicit ALS, whose lists equal popularity) each beat global, recent and institution popularity in both metrics (adjusted $p \le 0.006$). Inside the group of nine, only one pair differs: the Markov model is ahead of the transition model, which is its special case with one step, by 0.009 in hit rate and 0.005 in NDCG.</p>
+<p>Among the six best models, every adjusted hit-rate p-value is 1. RP3beta, item kNN and EASE pass the equivalence test with one another at a margin of one percentage point, although the two pairs with EASE pass by little. Two unadjusted 95% intervals exclude zero (item kNN over the rules and RP3beta over item CF), and the remaining pairs are neither shown different nor equivalent. Under NDCG, RP3beta and item kNN score above the rules by 0.010 and 0.009. These leads are significant in a family of the six best models alone, which an earlier run tested, but not in the full family (adjusted $p = 0.142$ and 0.064), so they are suggestive at most. The Markov model has the highest NDCG of all (0.247) without a significant lead over the other five. Item CF with and without stars is equivalent in both metrics.</p>
+<p>The kNN grid explains the gap between the rules and item CF (Table 23c). At every shrinkage, hit rate rises from an exponent of 0 to a peak at 0.75 (0.364 to 0.365) and falls slightly at 1 (about 0.358), the value at which the score equals rule confidence; cosine, at 0.5, reaches 0.345 to 0.358. The two models of Table 19 thus sit on either side of a single optimum in how strongly the score favors popular candidates. The transition model, which uses only the latest course, ties with item CF in hit rate (0.344, $p = 0.89$) and has a higher NDCG (0.242), so most of the information in a history lies in its last course. Institution popularity (0.260) and recent popularity (0.172) score above the global popularity list but stay far below every personalized model. The tuning budgets are close: the rules, implicit ALS, item kNN, the Markov model and RP3beta tried 12 to 16 settings each, EASE seven and each item CF variant four (Table 23d).</p>
 </div>
 </div>
 </div>
@@ -13626,6 +14495,18 @@ Item CF, implicit minus Item CF, explicit: hit-rate difference +0.0005, p = 0.34
     <span class="p">)</span>
     <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"new institution, </span><span class="si">{</span><span class="n">name</span><span class="si">}</span><span class="s2"> minus popularity: "</span>
           <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">diff</span><span class="si">:</span><span class="s2">+.4f</span><span class="si">}</span><span class="s2"> (p = </span><span class="si">{</span><span class="n">p_value</span><span class="si">:</span><span class="s2">.4f</span><span class="si">}</span><span class="s2">)"</span><span class="p">)</span>
+<span class="c1"># Do co-reviews add to the popularity of a known institution?</span>
+<span class="n">known_hits</span> <span class="o">=</span> <span class="p">{</span><span class="n">name</span><span class="p">:</span> <span class="nb">tuple</span><span class="p">(</span><span class="n">values</span><span class="p">[</span><span class="o">~</span><span class="n">new_owner</span><span class="p">]</span> <span class="k">for</span> <span class="n">values</span> <span class="ow">in</span> <span class="n">scores</span><span class="p">)</span>
+              <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">scores</span> <span class="ow">in</span> <span class="n">combined</span><span class="o">.</span><span class="n">items</span><span class="p">()}</span>
+<span class="n">institution_list</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">BASELINES</span><span class="p">[</span><span class="s2">"institution"</span><span class="p">]</span>
+<span class="n">evaluation</span><span class="o">.</span><span class="n">compare_pairs</span><span class="p">(</span>
+    <span class="n">known_hits</span><span class="p">,</span>
+    <span class="p">[(</span><span class="n">name</span><span class="p">,</span> <span class="n">institution_list</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">by_owner</span><span class="o">.</span><span class="n">columns</span>
+     <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="p">(</span><span class="n">study</span><span class="o">.</span><span class="n">PLANNED</span><span class="p">[</span><span class="s2">"cf_binary"</span><span class="p">],</span> <span class="n">study</span><span class="o">.</span><span class="n">PLANNED</span><span class="p">[</span><span class="s2">"als_implicit"</span><span class="p">],</span>
+                 <span class="n">study</span><span class="o">.</span><span class="n">PLANNED</span><span class="p">[</span><span class="s2">"rules"</span><span class="p">],</span> <span class="n">study</span><span class="o">.</span><span class="n">BASELINES</span><span class="p">[</span><span class="s2">"knn"</span><span class="p">],</span>
+                 <span class="n">study</span><span class="o">.</span><span class="n">BASELINES</span><span class="p">[</span><span class="s2">"rp3beta"</span><span class="p">])],</span>
+    <span class="n">main</span><span class="p">[</span><span class="s2">"targets"</span><span class="p">][</span><span class="o">~</span><span class="n">new_owner</span><span class="p">],</span> <span class="n">CFG</span><span class="o">.</span><span class="n">confirm_boot</span><span class="p">,</span> <span class="n">CFG</span><span class="o">.</span><span class="n">confirm_perm</span><span class="p">,</span>
+    <span class="n">CFG</span><span class="o">.</span><span class="n">seed</span><span class="p">,</span> <span class="n">margin</span><span class="o">=</span><span class="n">CFG</span><span class="o">.</span><span class="n">sesoi</span><span class="p">)</span><span class="o">.</span><span class="n">set_index</span><span class="p">([</span><span class="s2">"first"</span><span class="p">,</span> <span class="s2">"second"</span><span class="p">])</span>
 </pre></div>
 </div>
 </div>
@@ -13733,6 +14614,116 @@ Item CF, implicit minus Item CF, explicit: hit-rate difference +0.0005, p = 0.34
 </pre>
 </div>
 </div>
+<div class="jp-OutputArea-child jp-OutputArea-executeResult">
+<div class="jp-OutputPrompt jp-OutputArea-prompt">Out[26]:</div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output jp-OutputArea-executeResult" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th></th>
+<th>difference</th>
+<th>low</th>
+<th>high</th>
+<th>low90</th>
+<th>high90</th>
+<th>p</th>
+<th>p_holm</th>
+<th>equivalent</th>
+</tr>
+<tr>
+<th>first</th>
+<th>second</th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>Association rules</th>
+<th>Institution popularity</th>
+<td>-0.0289</td>
+<td>-0.0677</td>
+<td>0.0065</td>
+<td>-0.0612</td>
+<td>0.0003</td>
+<td>0.1061</td>
+<td>0.5306</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Item CF, implicit</th>
+<th>Institution popularity</th>
+<td>0.0115</td>
+<td>-0.0237</td>
+<td>0.0479</td>
+<td>-0.0175</td>
+<td>0.0413</td>
+<td>0.5209</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>ALS, implicit</th>
+<th>Institution popularity</th>
+<td>0.0010</td>
+<td>-0.0336</td>
+<td>0.0377</td>
+<td>-0.0279</td>
+<td>0.0314</td>
+<td>0.9574</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>Item kNN, tuned exponent</th>
+<th>Institution popularity</th>
+<td>-0.0082</td>
+<td>-0.0431</td>
+<td>0.0257</td>
+<td>-0.0370</td>
+<td>0.0199</td>
+<td>0.6354</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+<tr>
+<th>RP3beta</th>
+<th>Institution popularity</th>
+<td>-0.0062</td>
+<td>-0.0409</td>
+<td>0.0277</td>
+<td>-0.0345</td>
+<td>0.0221</td>
+<td>0.7210</td>
+<td>1.0000</td>
+<td>False</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
 </div>
 </div>
 </div>
@@ -13742,7 +14733,7 @@ Item CF, implicit minus Item CF, explicit: hit-rate difference +0.0005, p = 0.34
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><em>Table 25. (a) Hit rate@10 of every model for learners whose target comes from an institution already in their training history (known) and from a new institution, with the number of learners. (b) Below the table: difference from popularity on new-institution targets for the best model of each family, with paired p-values.</em></p>
+<p><em>Table 25. (a) Hit rate@10 of every model for learners whose target comes from an institution already in their training history (known) and from a new institution, with the number of learners. (b) Below the table: difference from popularity on new-institution targets for the best model of each family, with paired p-values. (c) Difference from institution popularity on known-institution targets, with target courses as clusters.</em></p>
 <p>For 41,082 of the 57,495 learners (71.5%), the next course comes from a new institution, so the typical next course crosses institutions (Table 25a). When it comes from a known institution, item CF reaches a hit rate of 0.854, implicit ALS 0.844 and the tuned rules 0.814, against 0.192 for popularity. For new-institution targets the order reverses. The tuned rules reach 0.173, 0.023 above popularity ($p \le 0.0002$ over learners), whereas item CF (0.140) and implicit ALS (0.131) fall below popularity (0.150), each with $p \le 0.0002$ (Table 25b). EASE, item kNN and RP3beta reach 0.176 to 0.177 on these targets, slightly above the rules, and recent popularity 0.169. Descriptively, the higher overall score of the rules over item CF is concentrated in moves to a new institution, and the advantage of item CF and implicit ALS over popularity lies entirely in institutions that the learner already knows.</p>
 </div>
 </div>
@@ -14789,7 +15780,7 @@ history: the first 2 courses of the most frequent path (355 learners); no learne
 <td>0.3350</td>
 <td>0.2290</td>
 <td>0.9015</td>
-<td>1,311.6336</td>
+<td>1,281.1191</td>
 </tr>
 <tr>
 <th>seed 2024</th>
@@ -14799,7 +15790,7 @@ history: the first 2 courses of the most frequent path (355 learners); no learne
 <td>0.3337</td>
 <td>0.2286</td>
 <td>0.8987</td>
-<td>1,282.5790</td>
+<td>1,294.8287</td>
 </tr>
 <tr>
 <th>30 iterations</th>
@@ -14809,7 +15800,7 @@ history: the first 2 courses of the most frequent path (355 learners); no learne
 <td>0.3336</td>
 <td>0.2283</td>
 <td>0.9427</td>
-<td>2,590.8087</td>
+<td>2,559.9550</td>
 </tr>
 </tbody>
 </table>
@@ -14865,7 +15856,14 @@ history: the first 2 courses of the most frequent path (355 learners); no learne
 <span class="n">strict_train</span> <span class="o">=</span> <span class="n">strict</span><span class="p">[</span><span class="s2">"train"</span><span class="p">]</span><span class="o">.</span><span class="n">toPandas</span><span class="p">()</span>
 <span class="n">strict_test</span> <span class="o">=</span> <span class="n">strict</span><span class="p">[</span><span class="s2">"test"</span><span class="p">]</span><span class="o">.</span><span class="n">toPandas</span><span class="p">()</span>
 <span class="c1"># Reported rules for the comparison of rule sets; tuned rules for the model</span>
-<span class="n">_</span><span class="p">,</span> <span class="n">strict_rules</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">mine_rules</span><span class="p">(</span><span class="n">strict</span><span class="p">[</span><span class="s2">"train"</span><span class="p">],</span> <span class="n">catalog</span><span class="p">,</span> <span class="n">CFG</span><span class="p">)</span>
+<span class="n">_</span><span class="p">,</span> <span class="n">strict_rules</span><span class="p">,</span> <span class="n">strict_baskets</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">mine_rules</span><span class="p">(</span><span class="n">strict</span><span class="p">[</span><span class="s2">"train"</span><span class="p">],</span>
+                                                   <span class="n">catalog</span><span class="p">,</span> <span class="n">CFG</span><span class="p">)</span>
+<span class="c1"># The same rules with the support count scaled to the smaller set of</span>
+<span class="c1"># baskets, to separate merged names from lost support</span>
+<span class="n">scaled_count</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">2</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">CFG</span><span class="o">.</span><span class="n">min_count</span> <span class="o">*</span> <span class="n">strict_baskets</span> <span class="o">/</span> <span class="n">n_baskets</span><span class="p">))</span>
+<span class="n">_</span><span class="p">,</span> <span class="n">scaled_rules</span><span class="p">,</span> <span class="n">_</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">mine_rules</span><span class="p">(</span>
+    <span class="n">strict</span><span class="p">[</span><span class="s2">"train"</span><span class="p">],</span> <span class="n">catalog</span><span class="p">,</span>
+    <span class="n">dataclasses</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="n">CFG</span><span class="p">,</span> <span class="n">min_count</span><span class="o">=</span><span class="n">scaled_count</span><span class="p">))</span>
 <span class="n">strict_model_rules</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">recommender_rules</span><span class="p">(</span><span class="n">strict</span><span class="p">[</span><span class="s2">"train"</span><span class="p">],</span> <span class="n">params</span><span class="p">[</span><span class="s2">"rules"</span><span class="p">])</span>
 <span class="n">strict_run</span> <span class="o">=</span> <span class="n">study</span><span class="o">.</span><span class="n">run_protocol</span><span class="p">(</span><span class="n">spark</span><span class="p">,</span> <span class="n">strict_train</span><span class="p">,</span> <span class="n">strict_test</span><span class="p">,</span>
                                 <span class="n">strict_model_rules</span><span class="p">,</span> <span class="n">params</span><span class="p">,</span> <span class="n">CFG</span><span class="p">)</span>
@@ -14882,12 +15880,19 @@ history: the first 2 courses of the most frequent path (355 learners); no learne
 <span class="n">display</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">({</span>
     <span class="sa">f</span><span class="s2">"cut </span><span class="si">{</span><span class="n">CFG</span><span class="o">.</span><span class="n">cut</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">rules</span><span class="p">[</span><span class="s2">"scope"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(),</span>
     <span class="sa">f</span><span class="s2">"cut </span><span class="si">{</span><span class="n">CFG</span><span class="o">.</span><span class="n">strict_cut</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span> <span class="n">strict_rules</span><span class="p">[</span><span class="s2">"scope"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(),</span>
+    <span class="sa">f</span><span class="s2">"cut </span><span class="si">{</span><span class="n">CFG</span><span class="o">.</span><span class="n">strict_cut</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">, support </span><span class="si">{</span><span class="n">scaled_count</span><span class="si">}</span><span class="s2">"</span><span class="p">:</span>
+        <span class="n">scaled_rules</span><span class="p">[</span><span class="s2">"scope"</span><span class="p">]</span><span class="o">.</span><span class="n">value_counts</span><span class="p">(),</span>
 <span class="p">})</span><span class="o">.</span><span class="n">rename_axis</span><span class="p">(</span><span class="s2">"rules"</span><span class="p">))</span>
+<span class="n">scaled_keys</span> <span class="o">=</span> <span class="n">mining</span><span class="o">.</span><span class="n">rule_keys</span><span class="p">(</span><span class="n">scaled_rules</span><span class="p">,</span> <span class="s2">"cross"</span><span class="p">)</span>
 <span class="n">main_keys</span> <span class="o">=</span> <span class="n">mining</span><span class="o">.</span><span class="n">rule_keys</span><span class="p">(</span><span class="n">rules</span><span class="p">,</span> <span class="s2">"cross"</span><span class="p">)</span>
 <span class="n">strict_keys</span> <span class="o">=</span> <span class="n">mining</span><span class="o">.</span><span class="n">rule_keys</span><span class="p">(</span><span class="n">strict_rules</span><span class="p">,</span> <span class="s2">"cross"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"cross rules: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">main_keys</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> at </span><span class="si">{</span><span class="n">CFG</span><span class="o">.</span><span class="n">cut</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">, "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">strict_keys</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> at </span><span class="si">{</span><span class="n">CFG</span><span class="o">.</span><span class="n">strict_cut</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">, Jaccard overlap "</span>
       <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">main_keys</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">strict_keys</span><span class="p">)</span><span class="w"> </span><span class="o">/</span><span class="w"> </span><span class="nb">max</span><span class="p">(</span><span class="nb">len</span><span class="p">(</span><span class="n">main_keys</span><span class="w"> </span><span class="o">|</span><span class="w"> </span><span class="n">strict_keys</span><span class="p">),</span><span class="w"> </span><span class="mi">1</span><span class="p">)</span><span class="si">:</span><span class="s2">.3f</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+<span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"baskets: </span><span class="si">{</span><span class="n">n_baskets</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> at </span><span class="si">{</span><span class="n">CFG</span><span class="o">.</span><span class="n">cut</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2">, </span><span class="si">{</span><span class="n">strict_baskets</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> at "</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">CFG</span><span class="o">.</span><span class="n">strict_cut</span><span class="si">:</span><span class="s2">.0%</span><span class="si">}</span><span class="s2"> | scaled support count: </span><span class="si">{</span><span class="n">scaled_count</span><span class="si">}</span><span class="s2"> | "</span>
+      <span class="sa">f</span><span class="s2">"cross rules at the scaled count: </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">scaled_keys</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2">, of which "</span>
+      <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">scaled_keys</span><span class="w"> </span><span class="o">&amp;</span><span class="w"> </span><span class="n">main_keys</span><span class="p">)</span><span class="si">:</span><span class="s2">,</span><span class="si">}</span><span class="s2"> are also main-run rules"</span><span class="p">)</span>
 <span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="o">=</span> <span class="n">strict_summary</span><span class="o">.</span><span class="n">index</span><span class="p">[:</span><span class="mi">2</span><span class="p">]</span>
 <span class="n">diff</span><span class="p">,</span> <span class="n">p_value</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">paired_permutation</span><span class="p">(</span>
     <span class="n">strict_run</span><span class="p">[</span><span class="s2">"per_user"</span><span class="p">][</span><span class="n">first</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">strict_run</span><span class="p">[</span><span class="s2">"per_user"</span><span class="p">][</span><span class="n">second</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span>
@@ -14937,9 +15942,11 @@ history: the first 2 courses of the most frequent path (355 learners); no learne
 <th></th>
 <th>cut 99%</th>
 <th>cut 95%</th>
+<th>cut 95%, support 18</th>
 </tr>
 <tr>
 <th>rules</th>
+<th></th>
 <th></th>
 <th></th>
 </tr>
@@ -14949,11 +15956,13 @@ history: the first 2 courses of the most frequent path (355 learners); no learne
 <th>within</th>
 <td>1823</td>
 <td>329</td>
+<td>335</td>
 </tr>
 <tr>
 <th>cross</th>
 <td>842</td>
 <td>33</td>
+<td>36</td>
 </tr>
 </tbody>
 </table>
@@ -14964,6 +15973,7 @@ history: the first 2 courses of the most frequent path (355 learners); no learne
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>cross rules: 842 at 99%, 33 at 95%, Jaccard overlap 0.039
+baskets: 72,062 at 99%, 65,562 at 95% | scaled support count: 18 | cross rules at the scaled count: 36, of which 36 are also main-run rules
 </pre>
 </div>
 </div>
@@ -15123,8 +16133,8 @@ history: the first 2 courses of the most frequent path (355 learners); no learne
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p><em>Table 30. (a) Reported rules within and across institutions at the 99% and 95% identity cuts. (b) Hit rate@10 and NDCG@10 of every model at both cuts. The printed lines give the cap, the flagged names, the evaluated learners, the overlap of the cross-institution rules and the paired test of the two best models at the 95% cut.</em></p>
-<p>At the 95% cut, the filter flags 12,068 names and leaves 52,321 evaluated learners. The reported rules change far more than the recommenders (Table 30a). Within-institution rules fall from 1,823 to 329 and cross-institution rules from 842 to 33, and the cross-institution rules of the two runs overlap by only 3.9%. The hit rates move by at most 0.017, and the same four models stay on top: item kNN (0.362), RP3beta (0.360) and EASE (0.360) lead, now with item kNN ahead of RP3beta by 0.0016 ($p = 0.003$ over learners, a gap inside the equivalence margin), and the tuned rules follow at 0.356 (Table 30b). Item CF loses the most, falling from 0.344 to 0.327, so the rules widen their lead over it to 0.029. This is consistent with Section 6.5: item CF does better than the rules on the long histories that the stricter cut removes.</p>
+<p><em>Table 30. (a) Reported rules within and across institutions at the 99% and 95% identity cuts, and at the 95% cut with the support count scaled to its number of baskets. (b) Hit rate@10 and NDCG@10 of every model at both cuts. The printed lines give the cap, the flagged names, the evaluated learners, the overlap of the cross-institution rules, the scaled support count and the paired test of the two best models at the 95% cut.</em></p>
+<p>At the 95% cut, the filter flags 12,068 names and leaves 52,321 evaluated learners. The reported rules change far more than the recommenders (Table 30a). Within-institution rules fall from 1,823 to 329 and cross-institution rules from 842 to 33, and the cross-institution rules of the two runs overlap by only 3.9%. The smaller number of baskets does not explain the loss. The cut leaves 65,562 of 72,062 baskets, so the same relative support is 18 learners instead of 20, and at that count only 36 cross-institution rules appear, all of them also in the main run. The hit rates move by at most 0.017, and the same four models stay on top: item kNN (0.362), RP3beta (0.360) and EASE (0.360) lead, now with item kNN ahead of RP3beta by 0.0016 ($p = 0.003$ over learners, a gap inside the equivalence margin), and the tuned rules follow at 0.356 (Table 30b). Item CF loses the most, falling from 0.344 to 0.327, so the rules widen their lead over it to 0.029. This is consistent with Section 6.5: item CF does better than the rules on the long histories that the stricter cut removes.</p>
 </div>
 </div>
 </div>
@@ -15245,7 +16255,7 @@ history: the first 2 courses of the most frequent path (355 learners); no learne
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><em>Table 31. Share of each frequent pair's supporting learners who have more than four courses, summarized over within-institution and cross-institution pairs (number of pairs and quartiles); the printed line gives the share of learners with more than four courses.</em></p>
-<p>Learners with more than four courses make up 14.5% of all learners, yet they supply 83.3% of the support of the median cross-institution pair and 79.0% of the median within-institution pair (Table 31). Long histories supply most of the support of both kinds of pair, slightly more for cross-institution pairs. The stricter cut also removes genuine heavy learners while the support threshold stays at 20, so the loss of cross-institution rules in Section 7.2 is consistent both with merged names and with lost support.</p>
+<p>Learners with more than four courses make up 14.5% of all learners, yet they supply 83.3% of the support of the median cross-institution pair and 79.0% of the median within-institution pair (Table 31). Long histories supply most of the support of both kinds of pair, slightly more for cross-institution pairs. The rules are therefore lost because of which learners the stricter cut removes: scaling the support to the number of baskets brings back only three of them (Section 7.2). Some of the removed names merge several people and others are genuine heavy learners, and the log cannot tell the two apart.</p>
 </div>
 </div>
 </div>
@@ -16167,7 +17177,7 @@ tests in the search space: 2.850e+18 | per-test level: 1.75e-20 | half-sample su
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [36]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [28]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Group-balanced and popularity-debiased evaluation</span>
@@ -16219,8 +17229,24 @@ tests in the search space: 2.850e+18 | per-test level: 1.75e-20 | half-sample su
 <span class="n">direct</span><span class="p">[</span><span class="s2">"power 1, clipped at q99"</span><span class="p">]</span> <span class="o">=</span> <span class="n">clipped</span><span class="o">.</span><span class="n">iloc</span><span class="p">[:,</span> <span class="mi">0</span><span class="p">]</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"effective sample size by power:"</span><span class="p">,</span>
       <span class="p">{</span><span class="n">k</span><span class="p">:</span> <span class="nb">round</span><span class="p">(</span><span class="n">v</span><span class="p">)</span> <span class="k">for</span> <span class="n">k</span><span class="p">,</span> <span class="n">v</span> <span class="ow">in</span> <span class="n">direct</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"ess"</span><span class="p">]</span><span class="o">.</span><span class="n">items</span><span class="p">()},</span>
+      <span class="s2">"| power 1, clipped:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">clipped</span><span class="o">.</span><span class="n">attrs</span><span class="p">[</span><span class="s2">"ess"</span><span class="p">][</span><span class="mf">1.0</span><span class="p">]),</span>
       <span class="s2">"of"</span><span class="p">,</span> <span class="nb">int</span><span class="p">((</span><span class="n">target_popularity</span> <span class="o">&gt;</span> <span class="mi">0</span><span class="p">)</span><span class="o">.</span><span class="n">sum</span><span class="p">()),</span> <span class="s2">"learners"</span><span class="p">)</span>
 <span class="n">display</span><span class="p">(</span><span class="n">direct</span><span class="p">)</span>
+<span class="c1"># Cluster bootstrap intervals for the main weighted differences</span>
+<span class="n">snips_rows</span> <span class="o">=</span> <span class="p">[]</span>
+<span class="k">for</span> <span class="n">power</span> <span class="ow">in</span> <span class="p">(</span><span class="mf">0.5</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">):</span>
+    <span class="n">order</span> <span class="o">=</span> <span class="n">direct</span><span class="p">[</span><span class="sa">f</span><span class="s2">"power </span><span class="si">{</span><span class="n">power</span><span class="si">:</span><span class="s2">g</span><span class="si">}</span><span class="s2">"</span><span class="p">]</span><span class="o">.</span><span class="n">sort_values</span><span class="p">(</span><span class="n">ascending</span><span class="o">=</span><span class="kc">False</span><span class="p">)</span><span class="o">.</span><span class="n">index</span>
+    <span class="n">checked</span> <span class="o">=</span> <span class="p">[(</span><span class="n">order</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">other</span><span class="p">)</span> <span class="k">for</span> <span class="n">other</span> <span class="ow">in</span> <span class="n">order</span><span class="p">[</span><span class="mi">1</span><span class="p">:</span><span class="mi">4</span><span class="p">]]</span>
+    <span class="n">checked</span> <span class="o">+=</span> <span class="p">[(</span><span class="n">NORMALIZED</span><span class="p">,</span> <span class="s2">"Item CF, implicit"</span><span class="p">),</span>
+                <span class="p">(</span><span class="n">order</span><span class="p">[</span><span class="mi">0</span><span class="p">],</span> <span class="n">study</span><span class="o">.</span><span class="n">PLANNED</span><span class="p">[</span><span class="s2">"rules"</span><span class="p">])]</span>
+    <span class="k">for</span> <span class="n">first</span><span class="p">,</span> <span class="n">second</span> <span class="ow">in</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">checked</span><span class="p">):</span>
+        <span class="n">diff</span><span class="p">,</span> <span class="n">low</span><span class="p">,</span> <span class="n">high</span> <span class="o">=</span> <span class="n">evaluation</span><span class="o">.</span><span class="n">snips_cluster_difference</span><span class="p">(</span>
+            <span class="n">with_normalized</span><span class="p">[</span><span class="n">first</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span> <span class="n">with_normalized</span><span class="p">[</span><span class="n">second</span><span class="p">][</span><span class="mi">0</span><span class="p">],</span>
+            <span class="n">target_popularity</span><span class="p">,</span> <span class="n">main</span><span class="p">[</span><span class="s2">"targets"</span><span class="p">],</span> <span class="n">power</span><span class="p">,</span> <span class="n">CFG</span><span class="o">.</span><span class="n">confirm_boot</span><span class="p">,</span>
+            <span class="n">CFG</span><span class="o">.</span><span class="n">seed</span><span class="p">)</span>
+        <span class="n">snips_rows</span><span class="o">.</span><span class="n">append</span><span class="p">({</span><span class="s2">"power"</span><span class="p">:</span> <span class="n">power</span><span class="p">,</span> <span class="s2">"first"</span><span class="p">:</span> <span class="n">first</span><span class="p">,</span> <span class="s2">"second"</span><span class="p">:</span> <span class="n">second</span><span class="p">,</span>
+                           <span class="s2">"difference"</span><span class="p">:</span> <span class="n">diff</span><span class="p">,</span> <span class="s2">"low"</span><span class="p">:</span> <span class="n">low</span><span class="p">,</span> <span class="s2">"high"</span><span class="p">:</span> <span class="n">high</span><span class="p">})</span>
+<span class="n">display</span><span class="p">(</span><span class="n">pd</span><span class="o">.</span><span class="n">DataFrame</span><span class="p">(</span><span class="n">snips_rows</span><span class="p">))</span>
 </pre></div>
 </div>
 </div>
@@ -16503,13 +17529,7 @@ tests in the search space: 2.850e+18 | per-test level: 1.75e-20 | half-sample su
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
 <pre>row-normalized minus plain item CF in each debiased draw: +0.0020 to +0.0063, positive in 10 of 10 draws
-</pre>
-</div>
-</div>
-<div class="jp-OutputArea-child">
-<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
-<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>effective sample size by power: {0.5: 32172, 1.0: 3051} of 57477 learners
+effective sample size by power: {0.5: 32172, 1.0: 3051} | power 1, clipped: 13661 of 57477 learners
 </pre>
 </div>
 </div>
@@ -16631,6 +17651,113 @@ tests in the search space: 2.850e+18 | per-test level: 1.75e-20 | half-sample su
 </div>
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedHTMLCommon jp-RenderedHTML jp-OutputArea-output" data-mime-type="text/html" tabindex="0">
+<div>
+<style scoped="">
+    .dataframe tbody tr th:only-of-type {
+        vertical-align: middle;
+    }
+
+    .dataframe tbody tr th {
+        vertical-align: top;
+    }
+
+    .dataframe thead th {
+        text-align: right;
+    }
+</style>
+<table border="1" class="dataframe">
+<thead>
+<tr style="text-align: right;">
+<th></th>
+<th>power</th>
+<th>first</th>
+<th>second</th>
+<th>difference</th>
+<th>low</th>
+<th>high</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th>0</th>
+<td>0.5000</td>
+<td>Item CF, implicit, row-normalized</td>
+<td>ALS, implicit</td>
+<td>0.0004</td>
+<td>-0.0038</td>
+<td>0.0046</td>
+</tr>
+<tr>
+<th>1</th>
+<td>0.5000</td>
+<td>Item CF, implicit, row-normalized</td>
+<td>Item CF, implicit</td>
+<td>0.0011</td>
+<td>-0.0024</td>
+<td>0.0044</td>
+</tr>
+<tr>
+<th>2</th>
+<td>0.5000</td>
+<td>Item CF, implicit, row-normalized</td>
+<td>Item CF, explicit</td>
+<td>0.0015</td>
+<td>-0.0022</td>
+<td>0.0051</td>
+</tr>
+<tr>
+<th>3</th>
+<td>0.5000</td>
+<td>Item CF, implicit, row-normalized</td>
+<td>Association rules</td>
+<td>0.0390</td>
+<td>0.0249</td>
+<td>0.0525</td>
+</tr>
+<tr>
+<th>4</th>
+<td>1.0000</td>
+<td>Item CF, implicit, row-normalized</td>
+<td>Item CF, implicit</td>
+<td>0.0029</td>
+<td>-0.0014</td>
+<td>0.0076</td>
+</tr>
+<tr>
+<th>5</th>
+<td>1.0000</td>
+<td>Item CF, implicit, row-normalized</td>
+<td>Item CF, explicit</td>
+<td>0.0031</td>
+<td>-0.0013</td>
+<td>0.0078</td>
+</tr>
+<tr>
+<th>6</th>
+<td>1.0000</td>
+<td>Item CF, implicit, row-normalized</td>
+<td>ALS, implicit</td>
+<td>0.0100</td>
+<td>0.0004</td>
+<td>0.0235</td>
+</tr>
+<tr>
+<th>7</th>
+<td>1.0000</td>
+<td>Item CF, implicit, row-normalized</td>
+<td>Association rules</td>
+<td>0.0754</td>
+<td>0.0585</td>
+<td>0.0940</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedImage jp-OutputArea-output" tabindex="0">
 <img alt="No description has been provided for this image" class="" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAz4AAAFzCAYAAAD/ktxDAAAAOnRFWHRTb2Z0d2FyZQBNYXRwbG90bGliIHZlcnNpb24zLjEwLjgsIGh0dHBzOi8vbWF0cGxvdGxpYi5vcmcvwVt1zgAAAAlwSFlzAAAPYQAAD2EBqD+naQAAfXFJREFUeJzt3Xd0FFUbx/FveiMJ6SQkhI70IhB6RyygAtJBOtKLqKCoiDTpFnqvIsUKvqIUFVSqKF2ktyAhIQUIqbvvHzFrQgIkIY3l9zmHw+7snXufmczM7rP3zl2LhIR4IyIiIiIiImbMMq8DEBERERERyWlKfERERERExOwp8REREREREbOnxEdERERERMyeEh8RERERETF7SnxERERERMTsKfERERERERGzp8RHRERERETMnhIfERERERExe49N4jNgwABcXQvi6lqQXbt2pXpt8uTJptfWrFljWp68bMCAAaZlu3btYvLkyUyePJmIiIjcCt8U5+TJk9m8eXOutpvd0tuvOem5557D1bUgFStWzJX25OH3ecWKFXF1Lchzzz33wLKbN282nRvZLeV1Q9KXmb9VRpnTft+1a1e67y957WGvww+zfsr33AsXLty3bH4/Fi5cuGCKLyeuQY+qNWvW3PMzl0hess7rAB41v/zyCx98MAWAzp07U7BgwVxr+792O9GyZctca1ckP/v222/59NO1ALz55pt5HI2IiIjkV0p87iMyMiLH6r5z5w4ODg45Vv/jJr/uT6PRSGxsLPb29rnWZlxcHNbW1lha5l2H7rfffptnbZuTvDh+RPKTefPmMW/evLwOwywlJiaSmJiIra1tttfdpUsXunTpku31ijysx2aoW1bc3ZVfsWJFU68LQKVKlR84nCflMIdFixbz2muvU7x4CcqUeQKAdevW0bJlS8qUeQIvL28KFfKlbt26zJ49m8TEROC/LuNkn366Ns3QCaPRyJIlS2nYsBG+vn4UKuRL06bN+OKLLx+4nffqkk5viEHKIQq//fYbXbt2w8+vMGXLlmPcuPdNMSdbsGABFSpUwMenEK1aPc+pU6fuGceXX37F008/g79/AN7ePtStW5fFi5dgNBrTbX/nzp20b98BP7/C9O7d+4Hbebc//viTLl26Urx4CTw9vahYsRJjxrzNrVu3TGUiIiLo06cvNWrUpEiRInh4eFKqVGm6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ERF5LDVq1JDRo0fz8svdiIyMYNu2rQD07NkLd3d3Tp8+xU8//cjcufP44YetpvW++uprBg4cyPXrIRQsWJAGDRpSq1Ytrl37hzp16jB27Hvptrdjx4+0aPEUTk5OOb5tmY3x22//xx9/HOSnn35kzpw5fP/9Dw9so1u3l7G2tuavv05w6dJFOnbsmKbMli3fAf/1YjVr1jRbti8rlPiIiIiIiPzr2rVr7NixgylTpuDg4EBgYCB9+/bl8883mso0adKEhg0bYGtrS+vWL+Lg4EDHjh2xtrambduXOHz4cLp1h4WF4eNT6IExVKpUGQ8PTzw8PJk0aXKWtiOzMY4aNQpXV1dKly5N79692bBh/X3rDw4O5scff+Sjjz7CxcUFOzs76tatm6VYc4smNxARERER+deFCxeIiYmhUCFf07LExEQaNmxoeu7j42167ODggJeXV4rn9ty6dSvduj08PLh27Z8HxnD48KGHngggszEGBPinerxv37771n/p0iW8vb0pUKDAQ8WZm5T4iIiIiMhjK3n2tGT+/v4UKFCA0NDraV57WE2aNOa998YRHR2No6Njttb9sC5dukyJEiVMj319798zFRAQQEhICLdv386VoXvZQUPdREREROSx5e3txblz5zEajQD4+flRp04d3nprDLdu3SIxMZFjx45x4MCBh26rW7du+PoWokOHjpw6dQqj0cjVq1d5441R9xwel+z8+fP/Tgt9/qHjSM+0adOIiori1KlTLF26lJdeanff8n5+fjRs2JDhw4cTFRVFbGwsv/32W7plvb29OXv2XE6EnSnq8RERERGRXJHR39nJTW3btmXVqtV4eXnz5JNP8v33W1i5cgWjRo2ibNlyREdHU7p0acaPH//QbdnZ2bF161beffddmjZtRlRUFH5+frRv356SJUved93Lly8TGBhI4cKFHzqO9DzzzNNUrlyFmJgYhgwZwtNPt3jgOqtWrWT48BGULl0Gg8FAp04dqVOnTppyb789ho4dOxIbG8v69etp2rRJTmzCA1kkJMQb86TlXGIwGAi5Foy3jx+WlurgEsktld4+ldchpHJ4QinT45z+Ab3MSvlBIHDT2DyMJK0LrcbldQgiIgJ88MEU3N3d6NevX7bXnV9+YDSnqcdHRERERCSfGz16VF6H8MhTF4iIiIiIiJg99fiIiIiIiDzGEhLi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fCnlxAvAPSdeuH37NoBp4oWAf+8Juno1GKMxqdso+MoVrl+/jre3D4mJiURGRprq2P3bbwQGBubGJomIiIhIHtJQt8dI+ODaeR1CKm6zd9/ztYedeGH37t38smsnVlbWWFtbMWjwEJycnIiJiWHypIkkJMRjNELhwoXp3advbm2yiIiIiOQRJT6Sbz3MxAtt2rSlTZu2aZbb29vzwZSp2R+siIiIiORrGuomIiIiIiJmT4mPiIiIiIiYPSU+IiIiIiJi9nSPj+QLgZvG5nUIqVxoNS6vQxARERGRbKQeHxERERERMXtKfERERERExOwp8REREREREbOnxEdERERERMyeEh8RERERETF7SnxERERERMTsKfERERERERGzp8RHRERERETMnhIfERERERExe0p8RERERETE7CnxERERERERs6fER0REREREzJ4SHxERERERMXtKfERERERExOwp8REREREREbOnxEdERERERMyeEh8RERERETF7SnxERERERMTsWedVw1FRUcydM5tjx47i5uZGr159qFK1appyy5ctZffu3cTE3MHV1ZUXW7ehSZOmeRCxiIiIiIg8qjKd+Ozdu4cfvt/C+fPniY6+g6OjA0WLFuWpFk8TFFQrw/UsXrwQF1dXFi9ZxpEjh5k1ayYffzIbV1fXVOWaP/UUnTt3wdbOjuDgYN4b+w4lS5SkSGBgZkMXEREREZHHVKYSn++++x8b1q+jadNmNG/eAkcnR6JvR3PmzGkWLphPeHg4Tz/9zAPriblzh/379jN7zlzs7OyoXr0GxYsXY/++vTRr/lSqsoUL+5seW1gk/R8SEnLPxCc+Pp74+HjTc6PRCIDBYMjMppqN/Lzdik1yU37+myo2EXlUWFrqLgl5dGUq8dm86RvefGsMpUqVTrW8Vu3aBAXVYubM6RlKfK7+cxV7e3s8PDxMywIDi3Lp0qV0y3+6ZjX/+9+3xMXFUbx4CSpWqnTPur/88gs2blhvem5vb8fUqVMJvf7PA+MyRyHXgk2P7fIwjvSkjC2/yc+xSdboXMia/BybiOS+Qr7+Dy4kkk9lKvGJioqiWNFi6b5WtGhRoqKiMlRPTEwMjo4OqZY5OjoSFhaWbvnOXbrSsVNnTp86xdFjR7G2vnfYrVu3oWXLVqbnRqORm1HheHoVyqVvKc7kQhsZ5+3jZ3ocmYdxpCdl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"/>
 </div>
@@ -16645,9 +17772,10 @@ tests in the search space: 2.850e+18 | per-test level: 1.75e-20 | half-sample su
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><em>Figure 11. Hit rate@10 of the best model of each family and the popularity baseline under the learner-weighted average, the group-balanced average and the popularity-debiased samples.</em></p>
-<p><em>Table 35. (a) Hit rate@10 of every model under the learner-weighted average, the group-balanced average over eight groups and the mean of 10 popularity-debiased samples, with the rank of each model under each view. (b) Lowest and highest hit rate of each model over the 10 debiased samples. (c) Self-normalized inverse-propensity estimates of hit rate with weights $1/n_j^{\gamma}$ at $\gamma = 0.5$ and 1, and at $\gamma = 1$ with the largest 1% of weights capped; the printed line gives the effective sample size of each weighting.</em></p>
+<p><em>Table 35. (a) Hit rate@10 of every model under the learner-weighted average, the group-balanced average over eight groups and the mean of 10 popularity-debiased samples, with the rank of each model under each view. (b) Lowest and highest hit rate of each model over the 10 debiased samples. (c) Self-normalized inverse-propensity estimates of hit rate with weights $1/n_j^{\gamma}$ at $\gamma = 0.5$ and 1, and at $\gamma = 1$ with the largest 1% of weights capped; the printed line gives the effective sample size of each weighting. (d) Differences between weighted estimates with 95% cluster-bootstrap intervals over target courses, unadjusted. The leader at both powers is row-normalized item CF.</em></p>
 <p>The group-balanced average raises every personalized model, for item CF from 0.344 to 0.467, because the known-institution groups, where item CF reaches 0.854, now count as much as the larger new-institution groups (Table 35a). It also changes the order: item kNN (0.469) and RP3beta (0.468) stay on top, item CF moves up to third, and the tuned rules fall to ninth (0.460), since their gains lie in the large new-institution groups. The debiased samples, in which the mean popularity of the targets falls from 1,006 to 276 training reviews, change the comparison more. Popularity falls from 0.162 to 0.015, and the tuned rules lose half of their hit rate (to 0.176), while item CF (0.229) and implicit ALS (0.234) lose only about a third. RP3beta, item kNN and EASE fall to fifth, sixth and seventh place (0.189 to 0.206). Much of the score of the rules, and of the item-based models that lead Section 6.4, thus comes from popular targets. This is consistent with the 95th-percentile lists of the rules and with the observation of Deshpande and Karypis (2004) that conditional probabilities favor frequent items. Implicit ALS (0.234) and row-normalized item CF (0.234) share first place on these samples, with overlapping ranges over the draws, and row-normalized item CF scores above plain item CF in all 10 draws, by 0.002 to 0.006 (Table 35b). The draws reuse one test set, so their range is not a confidence interval.</p>
-<p>The weighted estimates agree with the samples (Table 35c). At $\gamma = 0.5$ the weights keep an effective sample of 32,172 of 57,477 learners, and the item CF variants and implicit ALS lead, at 0.262 to 0.263, ahead of RP3beta (0.249) and the rules (0.224). At $\gamma = 1$ every target course receives the same total weight, so the estimate is close to an average over the 589 courses, and the effective sample falls to 3,051 learners. With a standard error near 0.007, the top four (row-normalized item CF, plain and explicit item CF and implicit ALS, 0.185 to 0.195) cannot be separated, while the rules fall clearly to tenth (0.120).</p>
+<p>The weighted estimates agree with the samples (Table 35c). At $\gamma = 0.5$ the weights keep an effective sample of 32,172 of 57,477 learners, and the item CF variants and implicit ALS lead, at 0.262 to 0.263, ahead of RP3beta (0.249) and the rules (0.224). At $\gamma = 1$ every target course receives the same total weight, so the estimate is close to an average over the 589 courses. The effective sample falls to 3,051 learners, or 13,661 with the largest weights capped, and capping leaves the same four models in front.</p>
+<p>Intervals that resample target courses show which of these gaps are firm (Table 35d). Row-normalized item CF exceeds the rules by 0.039 at $\gamma = 0.5$ (interval 0.025 to 0.053) and by 0.075 at $\gamma = 1$ (0.059 to 0.094). It cannot be separated from plain or explicit item CF at either power, so the small gain that row normalization shows in all 10 draws is not established for other target courses. Against implicit ALS the difference is 0.000 at $\gamma = 0.5$ and 0.010 at $\gamma = 1$, where the interval of 0.0004 to 0.024 excludes zero only just and without a correction for the number of comparisons.</p>
 </div>
 </div>
 </div>
@@ -17169,7 +18297,7 @@ cutoff: 2020-06-28 | evaluated learners: 16,109
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>As predictors of the next course, the item-based models lead, but the protocol cannot rank them. RP3beta, item kNN with a tuned popularity exponent and EASE reach hit rates of 0.362 to 0.364, the tuned rules 0.356, the Markov model 0.353 and item CF with cosine similarity 0.344, against 0.335 for implicit ALS and 0.162 for popularity. Treated as independent learners, most of these gaps are significant. Treated as clusters of learners who share a target course, which is the appropriate unit because a model that ranks one course well hits for all of its learners, none of the hit-rate gaps among the six best models survives a Holm correction, and the first three are equivalent within one percentage point. Under NDCG, RP3beta and item kNN beat the rules after the correction. The kNN grid shows why the rules and item CF differ. Both score a candidate by how many learners co-reviewed it with the history, and they differ only in how far they divide that count by the candidate's popularity: the rules not at all, cosine by its square root. The best exponent lies between the two, and because most targets are popular, scores that favor popular candidates gain hits, as Deshpande and Karypis (2004) observed for conditional probability. The result also agrees with the finding of Ferrari Dacrema et al. (2019) that simple, tuned methods are hard to beat: neighborhood and linear item models lead, and the factor model follows. No gain from explicit ratings is detected. Tuned for ranking, explicit ALS shrinks to the popularity list. Tuned for rating prediction, it improves on the mean star by under 3%, as expected from the finding of Marlin et al. (2007) that ratings are a self-selected sample. Item CF on stars matches item CF on reviews ($p = 0.34$ over learners). For learners who move to a new institution, 71.5% of the evaluated learners, prediction is weak. No model exceeds 0.177 there, against 0.150 for popularity; the tuned rules score 0.023 above popularity, while item CF and implicit ALS fall below it.</p>
+<p>As predictors of the next course, the item-based models lead, but the protocol cannot rank them. RP3beta, item kNN with a tuned popularity exponent and EASE reach hit rates of 0.362 to 0.364, the tuned rules 0.356, the Markov model 0.353 and item CF with cosine similarity 0.344, against 0.335 for implicit ALS and 0.162 for popularity. Treated as independent learners, most of these gaps are significant. Treated as clusters of learners who share a target course, which is the appropriate unit because a model that ranks one course well hits for all of its learners, every personalized model except explicit ALS still beats the popularity lists, but none of the gaps among the six best models survives a Holm correction over all pairs, in hit rate or in NDCG, and the first three are equivalent in hit rate within one percentage point. The kNN grid shows why the rules and item CF differ. Both score a candidate by how many learners co-reviewed it with the history, and they differ only in how far they divide that count by the candidate's popularity: the rules not at all, cosine by its square root. The best exponent lies between the two, and because most targets are popular, scores that favor popular candidates gain hits, as Deshpande and Karypis (2004) observed for conditional probability. The result also agrees with the finding of Ferrari Dacrema et al. (2019) that simple, tuned methods are hard to beat: neighborhood and linear item models lead, and the factor model follows. No gain from explicit ratings is detected. Tuned for ranking, explicit ALS shrinks to the popularity list. Tuned for rating prediction, it improves on the mean star by under 3%, as expected from the finding of Marlin et al. (2007) that ratings are a self-selected sample. Item CF on stars and item CF on reviews are equivalent in the clustered test. The high hit rates on known institutions cannot be credited to co-reviews. Listing the most reviewed courses of the institutions a learner already knows reaches 0.843 there, and the best model, item CF, 0.854, a difference that the clustered test does not separate from zero (Table 25c). For learners who move to a new institution, 71.5% of the evaluated learners, prediction is weak. No model exceeds 0.177 there, against 0.150 for popularity; the tuned rules score 0.023 above popularity, while item CF and implicit ALS fall below it.</p>
 </div>
 </div>
 </div>
@@ -17202,7 +18330,7 @@ cutoff: 2020-06-28 | evaluated learners: 16,109
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>A "what to take next" panel built on these results would choose its model by what the platform values, because no single model wins under every protocol. In this log, RP3beta or item kNN with a tuned exponent is a reasonable default, although the clustered tests do not separate them from the next four models: both are among the first three in hit rate, lead the rules in NDCG after correction, stay in the first four under the strict cut and under all three time cutoffs, and need only one sparse matrix product. For learners who continue with a known institution, item CF and implicit ALS do slightly better (0.854 and 0.844, against 0.837 and 0.835) and cover 99.8% and all of the catalog, and item CF can explain each recommendation by the history course that contributes most to it (Section 6.6). For moves to a new institution, every model gains at most 0.027 over popularity and does so with popular courses, so this part of the panel adds little. A platform that values less-known courses more than these hits should prefer row-normalized item CF or implicit ALS, which lead on the debiased samples. Rules shown to learners as reasons should be the reliable ones of Section 7.3, since the tuned rule set holds ten times as many rules, many of them supported by fewer learners than any reported rule. Star ratings should not be used for ranking, and an ALS model should have its seed fixed if its lists are shown, since another seed changes about a tenth of each list. Because the protocols order the models differently, any estimate of benefit before launch should come from a split by date, and a recent-popularity list should be one of the baselines.</p>
+<p>A "what to take next" panel built on these results would choose its model by what the platform values, because no single model wins under every protocol. In this log, RP3beta or item kNN with a tuned exponent is a reasonable default, although the clustered tests do not separate them from the next four models: both are among the first three in hit rate, stay in the first four under the strict cut and under all three time cutoffs, and need only one sparse matrix product. For learners who continue with a known institution, item CF and implicit ALS do slightly better (0.854 and 0.844, against 0.837 and 0.835) and cover 99.8% and all of the catalog. A list of the institution's most reviewed courses comes within about a point of them (0.843) and needs no model, so it is the baseline to beat on such a panel; item CF adds that it can explain each recommendation by the history course that contributes most to it (Section 6.6). For moves to a new institution, every model gains at most 0.027 over popularity and does so with popular courses, so this part of the panel adds little. A platform that values less-known courses more than these hits should prefer row-normalized item CF or implicit ALS, which lead on the debiased samples. Rules shown to learners as reasons should be the reliable ones of Section 7.3, since the tuned rule set holds ten times as many rules, many of them supported by fewer learners than any reported rule. Star ratings should not be used for ranking, and an ALS model should have its seed fixed if its lists are shown, since another seed changes about a tenth of each list. Because the protocols order the models differently, any estimate of benefit before launch should come from a split by date, and a recent-popularity list should be one of the baselines.</p>
 </div>
 </div>
 </div>
@@ -17246,7 +18374,7 @@ cutoff: 2020-06-28 | evaluated learners: 16,109
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Internal validity, whether the measured differences come from the models, rests first on the identity filter. A merged name whose members never reviewed the same course passes this filter, and Section 7.2 shows what is at stake: the stricter cut barely changes the hit rates but removes 96% of the cross-institution rules, a loss consistent with merged names and with the support lost when heavy learners are removed. The descriptive results about cross-institution pairs are therefore the least secure part of the study. The filter itself never sees the held-out course, and the 260 learners whose inclusion depends on the target could shift an evaluated difference by at most about 0.005 (Section 5.4). Temporal leakage is the second internal threat. Under leave-latest-out, 29.3% of training rows postdate a target on average, and the time split changes the model order; the main comparison thus holds under one protocol and does not estimate accuracy in deployment, the caution raised by Ji et al. (2023). Hyperparameter selection carries over from the tuning to the evaluated learners: the two groups are alike (Section 5.3), the selected rule thresholds score within 0.002 of their tuning value on the test, and the best ALS settings keep their order (Section 7.1). It remains a threat in two ways, since several optima lie on the edge of their grids (the ALS rank and the rule thresholds), and tuning for a subgroup or a later period changes the selected settings (Sections 6.5 and 7.5).</p>
+<p>Internal validity, whether the measured differences come from the models, rests first on the identity filter. A merged name whose members never reviewed the same course passes this filter, and Section 7.2 shows what is at stake: the stricter cut barely changes the hit rates but removes 96% of the cross-institution rules, a loss that a support count scaled to the smaller sample does not repair. The removed names mix merged identities with genuine heavy learners, which the log cannot separate. The descriptive results about cross-institution pairs are therefore the least secure part of the study. The filter itself never sees the held-out course, and the 260 learners whose inclusion depends on the target could shift an evaluated difference by at most about 0.005 (Section 5.4). Temporal leakage is the second internal threat. Under leave-latest-out, 29.3% of training rows postdate a target on average, and the time split changes the model order; the main comparison thus holds under one protocol and does not estimate accuracy in deployment, the caution raised by Ji et al. (2023). Hyperparameter selection carries over from the tuning to the evaluated learners: the two groups are alike (Section 5.3), the selected rule thresholds score within 0.002 of their tuning value on the test, and the best ALS settings keep their order (Section 7.1). It remains a threat in two ways, since several optima lie on the edge of their grids (the ALS rank and the rule thresholds), and tuning for a subgroup or a later period changes the selected settings (Sections 6.5 and 7.5).</p>
 <p>Construct validity concerns whether a review stands for a course that the learner actually took. A review is not an enrollment or a completion, and its date can follow the start of a course by weeks. Institution labels are catalog strings, so Stanford's Machine Learning and the DeepLearning.AI courses that dominate the cross-institution rules count as two institutions, although they belong to one family of courses. The sample limits external validity: it comes from one collection ending in October 2020, with 52.2% of reviews from 2020, and it keeps only learners with at least two reviews, a selected group of reviewers. Statistical conclusion validity depends on the unit of analysis. With 57,495 learners, each 95% interval over learners reaches only about 0.004 on either side of its hit rate, but the 589 target courses are the effective unit for comparing models, and at that unit the gaps among the six best models are not significant. The confirmatory family is corrected by the Holm method; the other tests are exploratory and are reported with their unadjusted p-values.</p>
 </div>
 </div>
@@ -17291,7 +18419,7 @@ cutoff: 2020-06-28 | evaluated learners: 16,109
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>This study asked whether the courses that learners review together can reliably predict the next course a learner takes. Judged by a margin over popularity that survives clustering by target course and a split by date, the answer is positive for continuation within an institution, where co-reviews largely reproduce the catalog's specialization order, and weak for moves to a new institution. Review histories on Coursera recover the published specialization sequences as confident, ordered rules, whereas cross-institution combinations are weak, loosely ordered and rarely survive tests of significance, stability and identity. The six best models find the next course for 34.4% to 36.4% of learners: RP3beta, item kNN with a tuned popularity exponent and EASE (36.2% to 36.4%), association rules with tuned support and confidence (35.6%), a Markov model over the last courses (35.3%) and item-based collaborative filtering (34.4%), with implicit ALS at 33.5% and popularity at 16.2%. With target courses treated as clusters, no hit-rate gap among these six is significant after correction, and the first three are equivalent within one percentage point. The order below that level depends on the protocol: debiased samples favor implicit ALS and row-normalized collaborative filtering, and a split by date favors the Markov model and recent popularity and shrinks the margin over popularity to between 2.6 and 6.7 percentage points. Every personalized model except explicit ALS finds the next course more than four times as often as popularity when it comes from a known institution, but for the 71.5% of learners who move to a new institution, no model reaches 18%. No model gains measurably from explicit ratings.</p>
+<p>This study asked whether the courses that learners review together can reliably predict the next course a learner takes. Co-reviews predict it better than global popularity does, by a margin that survives clustering by target course and remains, much smaller, under a split by date. The gain comes from learners who continue with an institution they know, and there a list of that institution's most reviewed courses reaches 0.843 against 0.854 for the best model, a gap that is not significant. For moves to a new institution the signal is weak. Review histories on Coursera recover the published specialization sequences as confident, ordered rules, whereas cross-institution combinations are weak, loosely ordered and rarely survive tests of significance, stability and identity. The six best models find the next course for 34.4% to 36.4% of learners: RP3beta, item kNN with a tuned popularity exponent and EASE (36.2% to 36.4%), association rules with tuned support and confidence (35.6%), a Markov model over the last courses (35.3%) and item-based collaborative filtering (34.4%), with implicit ALS at 33.5% and popularity at 16.2%. With target courses treated as clusters, no gap among these six is significant after correction over all pairs, and the first three are equivalent within one percentage point. The order below that level depends on the protocol: debiased samples favor implicit ALS and row-normalized collaborative filtering, and a split by date favors the Markov model and recent popularity and shrinks the margin over popularity to between 2.6 and 6.7 percentage points. Every personalized model except explicit ALS finds the next course more than four times as often as popularity when it comes from a known institution, but for the 71.5% of learners who move to a new institution, no model reaches 18%. No model gains measurably from explicit ratings.</p>
 </div>
 </div>
 </div>
@@ -17339,7 +18467,7 @@ cutoff: 2020-06-28 | evaluated learners: 16,109
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<p>Every number in this notebook is produced by its code cells run in order from a fresh kernel with the settings in <code>config.py</code>. Seeds in the same file fix the split ties, the tuning group, the ALS initialization, every resampling and the learner drawn for the check in Section 6.6. The baskets are sorted by learner name before the half-samples of Section 7.3 are drawn, so these samples do not depend on how Spark partitions the data. ALS factors depend on the number of blocks that Spark uses, which follows the default parallelism of the machine, so a run on another machine can move the ALS results slightly while every other number stays the same. The code that supports these cells is in the package <code>nextcourse</code>. The package holds the settings (<code>config.py</code>), Spark preparation and splits (<code>preparation.py</code>), pattern mining and rule tests (<code>mining.py</code>), the recommenders (<code>recommenders.py</code>), metrics and tests (<code>evaluation.py</code>), the shared tuning and scoring routines (<code>study.py</code>), check tables (<code>checks.py</code>), the cell timer (<code>timing.py</code>) and the figures (<code>plots.py</code>, saved under <code>figures/</code>, which also holds the pipeline diagram of Figure 1). Table 3 records the software versions. The data are read from the data folder and never copied. Staged tables, ALS checkpoints and the Spark log are written to a private temporary folder, which the last cell deletes, so the project folder holds no data.</p>
+<p>Every number in this notebook is produced by its code cells run in order from a fresh kernel with the settings in <code>config.py</code>. The outputs come from one full run, except those of the three cells behind Tables 23e, 25 and 35: these were extended afterwards and rerun, with every cell they depend on, from a fresh kernel. The cells common to both runs gave the same results. Seeds in the same file fix the split ties, the tuning group, the ALS initialization, every resampling and the learner drawn for the check in Section 6.6. The baskets are sorted by learner name before the half-samples of Section 7.3 are drawn, so these samples do not depend on how Spark partitions the data. ALS factors depend on the number of blocks that Spark uses, which follows the default parallelism of the machine, so a run on another machine can move the ALS results slightly while every other number stays the same. The code that supports these cells is in the package <code>nextcourse</code>. The package holds the settings (<code>config.py</code>), Spark preparation and splits (<code>preparation.py</code>), pattern mining and rule tests (<code>mining.py</code>), the recommenders (<code>recommenders.py</code>), metrics and tests (<code>evaluation.py</code>), the shared tuning and scoring routines (<code>study.py</code>), check tables (<code>checks.py</code>), the cell timer (<code>timing.py</code>) and the figures (<code>plots.py</code>, saved under <code>figures/</code>, which also holds the pipeline diagram of Figure 1). Table 3 records the software versions, Appendix A gives every setting with the reason for its value, and Appendix B lists the design decisions with the evidence behind each. The data are read from the data folder and never copied. Staged tables, ALS checkpoints and the Spark log are written to a private temporary folder, which the last cell deletes, so the project folder holds no data.</p>
 </div>
 </div>
 </div>
@@ -17384,7 +18512,7 @@ cutoff: 2020-06-28 | evaluated learners: 16,109
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>total time of the cells above: 246.5 minutes
+<pre>total time of the cells above: 251.1 minutes
 </pre>
 </div>
 </div>
@@ -17418,62 +18546,62 @@ cutoff: 2020-06-28 | evaluated learners: 16,109
 <tr>
 <th>0</th>
 <td>Implicit ALS: seeds and iterations</td>
-<td>5,212.6192</td>
-<td>0.3524</td>
+<td>5,163.7419</td>
+<td>0.3428</td>
 </tr>
 <tr>
 <th>1</th>
 <td>Coarse-to-fine tuning on the tuning learners</td>
-<td>3,441.3898</td>
-<td>0.2327</td>
+<td>3,282.2439</td>
+<td>0.2179</td>
 </tr>
 <tr>
 <th>2</th>
 <td>Global time split: retune and rescore with one cutoff date</td>
-<td>3,089.2335</td>
-<td>0.2089</td>
+<td>3,215.4597</td>
+<td>0.2135</td>
 </tr>
 <tr>
 <th>3</th>
 <td>Ablations: popularity fill, confidence weights and list overlap</td>
-<td>1,304.6714</td>
-<td>0.0882</td>
+<td>1,292.3588</td>
+<td>0.0858</td>
 </tr>
 <tr>
 <th>4</th>
 <td>Rerun at the strict identity cut</td>
-<td>1,233.2380</td>
-<td>0.0834</td>
+<td>1,252.2935</td>
+<td>0.0831</td>
 </tr>
 <tr>
 <th>5</th>
-<td>Additional baselines with comparable tuning budgets</td>
-<td>131.2078</td>
-<td>0.0089</td>
+<td>Confirmatory comparisons, fixed before the run: every pair of the</td>
+<td>360.6893</td>
+<td>0.0239</td>
 </tr>
 <tr>
 <th>6</th>
-<td>Implicit ALS settings judged on new-institution moves</td>
-<td>85.1631</td>
-<td>0.0058</td>
+<td>Additional baselines with comparable tuning budgets</td>
+<td>120.1633</td>
+<td>0.0080</td>
 </tr>
 <tr>
 <th>7</th>
-<td>Rolling cutoffs of the global time split, added baselines only</td>
-<td>52.6380</td>
-<td>0.0036</td>
+<td>Implicit ALS settings judged on new-institution moves</td>
+<td>80.5338</td>
+<td>0.0053</td>
 </tr>
 <tr>
 <th>8</th>
-<td>Read the CSV once and stage it as Parquet</td>
-<td>48.0755</td>
-<td>0.0033</td>
+<td>Rolling cutoffs of the global time split, added baselines only</td>
+<td>62.0538</td>
+<td>0.0041</td>
 </tr>
 <tr>
 <th>9</th>
-<td>Paired randomization tests against the best model</td>
-<td>36.6711</td>
-<td>0.0025</td>
+<td>Read the CSV once and stage it as Parquet</td>
+<td>47.4600</td>
+<td>0.0032</td>
 </tr>
 </tbody>
 </table>
@@ -17497,7 +18625,7 @@ cutoff: 2020-06-28 | evaluated learners: 16,109
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <p><em>Table 37. The ten slowest stages of the run, with their time in seconds and their share of the total time of all cells.</em></p>
-<p>The run took 246.5 minutes in total (Table 37). The stages that fit many ALS models take most of it: the seed and iteration checks of implicit ALS (35.2%), the coarse-to-fine tuning search (23.3%) and the retuning and rescoring on the global time split (20.9%). The ablations and the rerun at the strict cut take 8.8% and 8.3%. All Spark data preparation, both mining algorithms, the seven added baselines and every other evaluation take the rest; reading the CSV once and staging it as Parquet takes 48 seconds. On a cluster, more executors would mainly shorten the ALS work.</p>
+<p>The run took 251.1 minutes in total (Table 37). The stages that fit many ALS models take most of it: the seed and iteration checks of implicit ALS (34.3%), the coarse-to-fine tuning search (21.8%) and the retuning and rescoring on the global time split (21.4%). The ablations and the rerun at the strict cut take 8.6% and 8.3%, and the 156 clustered comparisons 2.4%. All Spark data preparation, both mining algorithms, the seven added baselines and every other evaluation take the rest; reading the CSV once and staging it as Parquet takes 47 seconds. The stage labeled as fixed before the run is the clustered comparison of all 78 pairs; it was fixed before this run, but after an earlier run on the same data had tested a smaller family. On a cluster, more executors would mainly shorten the ALS work.</p>
 </div>
 </div>
 </div>
@@ -17554,6 +18682,387 @@ cutoff: 2020-06-28 | evaluated learners: 16,109
 <p>Steck, H. (2019). Embarrassingly shallow autoencoders for sparse data. In <em>Proceedings of the World Wide Web Conference</em> (pp. 3251–3257). ACM. <a href="https://doi.org/10.1145/3308558.3313710">https://doi.org/10.1145/3308558.3313710</a></p>
 <p>Webb, G. I. (2006). Discovering significant rules. In <em>Proceedings of the 12th ACM SIGKDD International Conference on Knowledge Discovery and Data Mining</em> (pp. 434–443). Association for Computing Machinery. <a href="https://doi.org/10.1145/1150402.1150451">https://doi.org/10.1145/1150402.1150451</a></p>
 <p>Zhang, J., Hao, B., Chen, B., Li, C., Chen, H., &amp; Sun, J. (2019). Hierarchical reinforcement learning for course recommendation in MOOCs. In <em>Proceedings of the AAAI Conference on Artificial Intelligence, 33</em>(1), 435–442. <a href="https://doi.org/10.1609/aaai.v33i01.3301435">https://doi.org/10.1609/aaai.v33i01.3301435</a></p>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=eb71466b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Appendix-A.-Every-setting-and-the-reason-for-it">Appendix A. Every setting and the reason for it<a class="anchor-link" href="#Appendix-A.-Every-setting-and-the-reason-for-it">¶</a></h2>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=9d85c435">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p>Every value below is read from <code>nextcourse/config.py</code>. "Tuned" settings were chosen on the tuning learners; the others were set by hand for the reason given. Several of these were revised after earlier runs on the same data, among them the rank grid and the resample counts of the confirmatory tests.</p>
+<p><em>Table A1. Settings of the data preparation and the description.</em></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>cut</code></td>
+<td>0.99</td>
+<td>Removes names with an implausible number of courses for one person. At the resulting cap, about half of the names already show a detected collision (Figure 3b), so a looser cut would keep many merged names and a tighter one would remove many clean histories.</td>
+</tr>
+<tr>
+<td><code>strict_cut</code></td>
+<td>0.95</td>
+<td>Sensitivity rerun (Section 7.2) that also removes the medium-length histories that pass the repeat test but carry most of the collision risk.</td>
+</tr>
+<tr>
+<td><code>min_courses</code></td>
+<td>2</td>
+<td>The smallest history that has one training course and one held-out course.</td>
+</tr>
+<tr>
+<td><code>min_count</code></td>
+<td>20 learners</td>
+<td>A reported rule should rest on enough learners for a reader to check it. Whether it is trusted is decided by the tests of Section 3.3, not by this threshold.</td>
+</tr>
+<tr>
+<td><code>min_conf</code></td>
+<td>0.05</td>
+<td>Drops rules whose consequent follows fewer than one time in twenty, while keeping the cross-institution rules, whose median confidence is 0.10.</td>
+</tr>
+<tr>
+<td><code>max_pattern_len</code></td>
+<td>3 courses</td>
+<td>Three courses describe a path (a course, the next and the one after). Longer sequences have few supporting learners at a support of 20.</td>
+</tr>
+<tr>
+<td><code>strong_order</code></td>
+<td>0.8</td>
+<td>A pair counts as strongly ordered when at least four of five learners take it in one order.</td>
+</tr>
+<tr>
+<td><code>display_count</code></td>
+<td>50 learners</td>
+<td>Rules shown in the tables of top rules must cover enough learners that a large lift is not just a rare course (Section 6.1).</td>
+</tr>
+<tr>
+<td><code>rule_alpha</code></td>
+<td>0.05</td>
+<td>The usual family-wise error rate, applied over the whole rule search space by Bonferroni (Webb, 2006).</td>
+</tr>
+<tr>
+<td><code>n_subsamples</code>, <code>stability_cut</code></td>
+<td>100 half-samples, 0.9</td>
+<td>Meinshausen and Bühlmann (2010) propose selection thresholds between 0.6 and 0.9; the strictest one is used because the rules are shown to readers as reliable.</td>
+</tr>
+<tr>
+<td><code>check_rules</code></td>
+<td>25</td>
+<td>Enough rules to cross-check the hypergeometric p-values against SciPy's Fisher test in a few seconds.</td>
+</tr>
+<tr>
+<td><code>quantile_accuracy</code></td>
+<td>100,000</td>
+<td>Makes Spark's approximate percentiles of the profile tables exact to within 0.001%; the identity cap itself is computed exactly.</td>
+</tr>
+<tr>
+<td><code>top_course_share</code>, <code>text_quantiles</code>, <code>constant_rater_courses</code>, <code>star_scale</code></td>
+<td>0.1; 0.5 and 0.9; 3; 1 to 5</td>
+<td>Descriptive summaries only (Tables 6 and 9); 3 courses is the shortest history for which giving every course the same star is informative.</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table A2. Settings of the split, the recommenders and the tuning.</em></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>k</code></td>
+<td>10</td>
+<td>A list short enough to show on a course page and a common cut-off in top-N evaluation; every model uses the same length.</td>
+</tr>
+<tr>
+<td><code>seed</code></td>
+<td>42</td>
+<td>Any fixed value; Section 7.1 refits ALS with two other seeds.</td>
+</tr>
+<tr>
+<td><code>tune_share</code></td>
+<td>0.2</td>
+<td>Gives 14,567 tuning learners, enough to resolve differences of about 0.008 in validation hit rate (the half-width of a 95% interval), while 80% of learners are kept for testing.</td>
+</tr>
+<tr>
+<td><code>neighbors</code></td>
+<td>10, 20, 50, all</td>
+<td>Spans small to complete neighborhoods of a catalog of about 600 courses. Tuned.</td>
+</tr>
+<tr>
+<td><code>rule_counts</code>, <code>rule_confs</code></td>
+<td>5 to 50 learners; 0.01 to 0.1</td>
+<td>Brackets the reported thresholds on both sides; an axis was extended when its best value lay on the edge. Tuned.</td>
+</tr>
+<tr>
+<td><code>grid_rank</code></td>
+<td>32</td>
+<td>The middle of the rank grid. Searching $\lambda$ and $\alpha$ at one rank before the others needed 29 ALS fits instead of 100.</td>
+</tr>
+<tr>
+<td><code>ranks</code></td>
+<td>16 to 256</td>
+<td>Doubling steps. The coursework run stopped at 64, which was both the largest and the best rank, so 128 and 256 were added. Tuned.</td>
+</tr>
+<tr>
+<td><code>regs</code>, <code>alphas</code></td>
+<td>0.1 to 100; 1, 10, 40</td>
+<td>Decades from a weak to a strong penalty, and confidence scales that include the value 40 of Hu et al. (2008). Extended at an edge. Tuned.</td>
+</tr>
+<tr>
+<td><code>knn_alphas</code>, <code>knn_shrinks</code></td>
+<td>0 to 1 in steps of 0.25; 0, 10, 50</td>
+<td>The exponent spans cosine (0.5) and rule confidence (1); the shrinkage values range from none to strong. Tuned.</td>
+</tr>
+<tr>
+<td><code>rp3_alphas</code>, <code>rp3_betas</code></td>
+<td>0.5, 1, 1.5; 0 to 0.75</td>
+<td>From no popularity penalty to a strong one, in a grid of about the size of the rule grid. Tuned.</td>
+</tr>
+<tr>
+<td><code>markov_orders</code>, <code>markov_decays</code></td>
+<td>1, 2, 3, 5; 0.25, 0.5, 1</td>
+<td>Order 1 equals the transition model, and order 5 is longer than almost every history. Tuned.</td>
+</tr>
+<tr>
+<td><code>ease_regs</code></td>
+<td>10 to 2,500</td>
+<td>A wide logarithmic grid, because the best penalty grows with the counts in the co-occurrence matrix. Extended at an edge (to 6,250 under the time split). Tuned.</td>
+</tr>
+<tr>
+<td><code>recent_days</code></td>
+<td>90, 180, 365, 730</td>
+<td>Windows from three months to two years before the last training date. Tuned.</td>
+</tr>
+<tr>
+<td><code>max_extensions</code></td>
+<td>2</td>
+<td>Bounds the cost of an axis that keeps improving and keeps the tuning budgets of the models comparable.</td>
+</tr>
+<tr>
+<td><code>als_iters</code></td>
+<td>15</td>
+<td>The course notebooks stop at a tolerance; a fixed count makes the cost predictable, and Section 7.1 shows that 30 iterations change the hit rate by about 0.001.</td>
+</tr>
+<tr>
+<td><code>check_seeds</code>, <code>check_iters</code>, <code>rescored_settings</code></td>
+<td>7 and 2024; 30; 3</td>
+<td>Two further seeds, twice the iterations and the three best settings are enough to show whether the ALS result depends on these choices.</td>
+</tr>
+<tr>
+<td><code>batch</code></td>
+<td>4,096 learners</td>
+<td>Keeps every block of scores below about 20 MB on the driver.</td>
+</tr>
+<tr>
+<td><code>demo_seed</code></td>
+<td>2026</td>
+<td>Draws the test learner for the check of <code>recommend_for</code>; any value works.</td>
+</tr>
+</tbody>
+</table>
+<p><em>Table A3. Settings of the evaluation and the reliability checks.</em></p>
+<table>
+<thead>
+<tr>
+<th>Setting</th>
+<th>Value</th>
+<th>Reason</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>n_boot</code></td>
+<td>1,000</td>
+<td>Percentile intervals of a mean hit rate, whose Monte Carlo error is small next to their width of about ±0.004.</td>
+</tr>
+<tr>
+<td><code>n_perm</code></td>
+<td>5,000</td>
+<td>Learner-level tests; the floor of 0.0002 lies below the Bonferroni level of the ten tests of Table 21.</td>
+</tr>
+<tr>
+<td><code>confirm_boot</code>, <code>confirm_perm</code></td>
+<td>10,000; 100,000</td>
+<td>The confirmatory verdicts depend on interval endpoints near the equivalence margin and on p-values near 0.05 after a Holm correction over 78 pairs. With 100,000 flips, the Monte Carlo error of a p-value of 0.003 is about 0.0002.</td>
+</tr>
+<tr>
+<td><code>sesoi</code></td>
+<td>0.01</td>
+<td>About 3% of the leading hit rates and close to the half-width of a learner-level 95% interval, so smaller gaps are within the noise of one evaluation.</td>
+</tr>
+<tr>
+<td><code>history_edges</code></td>
+<td>1, 2, 4</td>
+<td>Bands of 1, 2, 3 to 4 and 5 or more courses, each with at least 5,000 evaluated learners.</td>
+</tr>
+<tr>
+<td><code>debias_share</code>, <code>debias_draws</code></td>
+<td>0.2, 10</td>
+<td>Each debiased sample keeps a fifth of the test learners, about 11,500, and ten draws show the spread from sampling.</td>
+</tr>
+<tr>
+<td><code>time_quantile</code></td>
+<td>0.8</td>
+<td>The cutoff keeps 80% of the reviews for training, the same share as the learner split, and leaves about 16,000 evaluated learners.</td>
+</tr>
+<tr>
+<td><code>rolling_quantiles</code></td>
+<td>0.7, 0.9</td>
+<td>One earlier and one later cutoff, ten percentage points from the main one.</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=ffee9b91">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h2 id="Appendix-B.-Design-decisions-and-the-reason-for-each">Appendix B. Design decisions and the reason for each<a class="anchor-link" href="#Appendix-B.-Design-decisions-and-the-reason-for-each">¶</a></h2>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=6a1b8276">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<p><em>Table B1. Decisions that shape the pipeline, each with the evidence or the source behind it and the section that reports it.</em></p>
+<table>
+<thead>
+<tr>
+<th>Decision</th>
+<th>Reason</th>
+<th>Section</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Remove rows with the same full-row fingerprint</td>
+<td>89.6% of the distinct rows appear exactly three times, a pattern of the collection, not of learners; left in place, the copies would triple every co-occurrence count.</td>
+<td>5.1</td>
+</tr>
+<tr>
+<td>Treat the review, not the star, as the signal</td>
+<td>78.5% of reviews give five stars, and 60.4% of learners give every course the same star.</td>
+<td>5.1, 5.3</td>
+</tr>
+<tr>
+<td>Flag a name for a repeated course or an implausible number of courses, without its held-out course</td>
+<td>One person keeps one review per course, long histories collide most often, and excluding the target keeps the filter from depending on the answer.</td>
+<td>3.1, 5.2, 5.4</td>
+</tr>
+<tr>
+<td>Hold out each learner's latest course</td>
+<td>Uses every learner and matches the offline evaluation of the course; its leak of later reviews is measured and removed by the time split.</td>
+<td>3.2, 5.4, 7.5</td>
+</tr>
+<tr>
+<td>Tune on 20% of learners rather than on an inner split</td>
+<td>An inner split would leave out the 55.7% of learners with one training course, the largest group in the test set.</td>
+<td>3.2, 5.3</td>
+</tr>
+<tr>
+<td>Select by hit rate and break ties by NDCG</td>
+<td>Each learner has one relevant course, so hit rate measures whether the list contains it.</td>
+<td>3.2</td>
+</tr>
+<tr>
+<td>Coarse-to-fine search with edge extensions</td>
+<td>Finds the optimum of every axis with 29 ALS fits instead of 100, and never stops at an edge without testing beyond it.</td>
+<td>3.2, 6.3</td>
+</tr>
+<tr>
+<td>Rank the full catalog</td>
+<td>Metrics on sampled candidates can contradict the exact ones (Krichene &amp; Rendle, 2021).</td>
+<td>3.5</td>
+</tr>
+<tr>
+<td>One ranking rule with a popularity tie-break for every model</td>
+<td>Models then differ only in their scores; the popularity fill is removed in an ablation.</td>
+<td>3.4, 7.1</td>
+</tr>
+<tr>
+<td>No mean-centering of stars</td>
+<td>Centering would turn the rows of constant raters into zeros.</td>
+<td>3.4</td>
+</tr>
+<tr>
+<td>Fit explicit ALS a second time to centered stars for RMSE</td>
+<td>Spark's ALS has no bias term.</td>
+<td>3.4</td>
+</tr>
+<tr>
+<td>Score a rule recommendation by its most confident applicable rule</td>
+<td>Gives each candidate one reason a learner can check.</td>
+<td>3.4</td>
+</tr>
+<tr>
+<td>Add seven baselines with comparable tuning budgets</td>
+<td>Tuned simple methods often beat complex ones (Ferrari Dacrema et al., 2019); the Markov models stand in for neural sequential models, which nearest-neighbor methods often match (Ludewig &amp; Jannach, 2018).</td>
+<td>3.4, 6.4</td>
+</tr>
+<tr>
+<td>Treat target courses as clusters in the confirmatory tests, over all 78 pairs</td>
+<td>A model that ranks one course well hits for all of its learners, and a family that holds every pair leaves no comparison to be selected by its result.</td>
+<td>3.5, 6.4</td>
+</tr>
+<tr>
+<td>Equivalence test at a margin of 0.01</td>
+<td>Non-significance alone cannot show that two models perform alike.</td>
+<td>3.5, 6.4</td>
+</tr>
+<tr>
+<td>No oversampling or undersampling</td>
+<td>Copying learners would create course pairs that nobody took, and dropping learners would discard real co-reviews.</td>
+<td>3.6</td>
+</tr>
+<tr>
+<td>Debiased samples and inverse-popularity weights</td>
+<td>The learner average rewards recommenders of popular courses on skewed data (Carraro &amp; Bridge, 2022).</td>
+<td>3.6, 7.4</td>
+</tr>
+<tr>
+<td>Rerun the strict cut with the support scaled to its smaller set of baskets</td>
+<td>Tests whether the smaller number of baskets explains the lost cross-institution rules; it does not.</td>
+<td>7.2</td>
+</tr>
+<tr>
+<td>Spark for every step over all reviews, NumPy after the split</td>
+<td>The full log needs distributed reads and joins; the split fits in memory, where sparse products are faster than Spark jobs.</td>
+<td>3.8</td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 </div>
