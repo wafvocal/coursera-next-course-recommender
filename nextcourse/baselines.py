@@ -124,6 +124,50 @@ def transition_scorer(inter, train):
     return score, counts
 
 
+def markov_scorer(inter, train, order, decay):
+    """Transitions out of each learner's last ``order`` courses.
+
+    A sequential baseline in the spirit of a k-th order Markov chain,
+    smoothed as a mixture of first-order chains. Transition counts are
+    row-normalized into probabilities ``P(b | a)``; a learner's score
+    for course ``b`` is ``sum_j decay ** j * P(b | c_j)`` over their
+    latest courses ``c_0`` (most recent) to ``c_{order-1}``.
+
+    Parameters
+    ----------
+    inter : recommenders.Interactions
+    train : pandas.DataFrame
+        Training table with ``reviewers``, ``course_id`` and ``date``.
+    order : int
+        How many recent courses contribute.
+    decay : float
+        Weight ratio between successive older courses, in (0, 1].
+    """
+    _, counts = transition_scorer(inter, train)
+    totals = counts.sum(axis=1, keepdims=True)
+    probs = np.divide(counts, totals, out=np.zeros_like(counts),
+                      where=totals > 0)
+    ordered = train.sort_values(["reviewers", "date", "course_id"])
+    ordered = ordered.assign(
+        col=inter.item_index.get_indexer(ordered["course_id"]),
+        back=ordered.groupby("reviewers").cumcount(ascending=False))
+    recent = ordered[ordered["back"] < order]
+    lastk = np.full((inter.shape[0], order), -1)
+    lastk[inter.user_index.get_indexer(recent["reviewers"]),
+          recent["back"].to_numpy()] = recent["col"].to_numpy()
+    weights = decay ** np.arange(order)
+
+    def score(rows):
+        """Decayed transition probabilities from the latest courses."""
+        block = np.zeros((len(rows), inter.shape[1]))
+        for j in range(order):
+            cols = lastk[rows, j]
+            has = cols >= 0
+            block[has] += weights[j] * probs[cols[has]]
+        return block
+    return score
+
+
 def popularity_knn_scorer(matrix, alpha, shrink=0.0):
     """Item-kNN with a tunable popularity exponent and shrinkage.
 

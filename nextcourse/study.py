@@ -34,6 +34,7 @@ BASELINES = {
     "recent": "Recent popularity",
     "institution": "Institution popularity",
     "transitions": "Transitions from last course",
+    "markov": "Markov, last k courses",
     "knn": "Item kNN, tuned exponent",
     "rp3beta": "RP3beta",
     "ease": "EASE",
@@ -561,6 +562,8 @@ def _baseline_factories(inter, train, institutions):
             inter, institutions), ()),
         "transitions": (lambda: baselines.transition_scorer(
             inter, train)[0], ()),
+        "markov": (lambda order, decay: baselines.markov_scorer(
+            inter, train, order, decay), ("order", "decay")),
         "knn": (lambda alpha, shrink: baselines.popularity_knn_scorer(
             inter.binary, alpha, shrink)[0], ("alpha", "shrink")),
         "rp3beta": (lambda alpha, beta: baselines.rp3beta_scorer(
@@ -576,6 +579,7 @@ def _baseline_axes(cfg):
         "recent": [list(cfg.recent_days)],
         "institution": [],
         "transitions": [],
+        "markov": [list(cfg.markov_orders), list(cfg.markov_decays)],
         "knn": [list(cfg.knn_alphas), list(cfg.knn_shrinks)],
         "rp3beta": [list(cfg.rp3_alphas), list(cfg.rp3_betas)],
         "ease": [list(cfg.ease_regs)],

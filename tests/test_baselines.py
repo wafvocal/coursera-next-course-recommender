@@ -103,3 +103,22 @@ def test_scorers_work_with_top_k(inter, train):
         assert recs.shape == (4, 1)
         for row in range(4):
             assert not set(inter.binary[row].indices) & set(recs[row])
+
+
+def test_markov_order_one_matches_transitions_ranking():
+    import pandas as pd
+    from nextcourse import recommenders as rec
+    train = pd.DataFrame({
+        "reviewers": ["u1", "u1", "u2", "u2", "u3", "u3"],
+        "course_id": ["a", "b", "a", "b", "b", "c"],
+        "date": pd.to_datetime(["2020-01-01", "2020-02-01"] * 3),
+        "rating": [5] * 6,
+    })
+    inter = rec.Interactions(train)
+    rows = np.arange(inter.shape[0])
+    first = bl.markov_scorer(inter, train, 1, 1.0)(rows)
+    plain = bl.transition_scorer(inter, train)[0](rows)
+    assert np.array_equal(first > 0, plain > 0)
+    deeper = bl.markov_scorer(inter, train, 2, 0.5)(rows)
+    assert (deeper >= first - 1e-12).all()
+
