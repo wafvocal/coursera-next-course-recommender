@@ -10,8 +10,10 @@ accounted for.
 
 Built with PySpark 4.1 (FP-Growth, PrefixSpan, ALS), NumPy and SciPy
 (neighborhood models, EASE, metrics, statistical tests), PyFIM, pandas and
-Matplotlib. The full report is in [`main.ipynb`](main.ipynb), and
-[`main.html`](main.html) shows it without Jupyter.
+Matplotlib. The full report is in [`main.ipynb`](main.ipynb). To read it
+without Jupyter, open it on
+[nbviewer](https://nbviewer.org/github/wafvocal/coursera-next-course-recommender/blob/main/main.ipynb)
+or download [`main.html`](main.html).
 
 ![Pipeline of the study](figures/fig01_pipeline.png)
 
@@ -32,37 +34,46 @@ held out. All settings were chosen on a separate 20% of learners.
 | Institution popularity | 0.260 | 0.162 |
 | Popularity | 0.162 | 0.079 |
 
-The table omits four weaker baselines that the report also covers. Bootstrap
-intervals are about ±0.004 around each hit rate.
+The table leaves out four models that the report also covers: transitions
+from the last course (0.344) and explicit item CF (0.343), which match
+implicit item CF, and recent popularity (0.172) and explicit ALS (0.162),
+which score close to popularity. Bootstrap intervals over learners are about
+±0.004 around each hit rate.
 
 What the results show:
 
-- The six leading models cannot be ranked. Learners who share a target
-  course are not independent, so the confirmatory tests resample the 589
-  target courses as clusters and correct over all 78 pairs of models. On that
-  basis no difference among the top six is significant, and RP3beta, item kNN
-  and EASE are equivalent in hit rate within one percentage point. All of
-  them clearly beat the popularity lists.
+- The six leading models cannot be ranked once target courses are treated
+  as a sample. The clustered tests resample the 589 target courses and
+  correct over all 78 pairs of models. On that basis no difference among the
+  top six is significant, and RP3beta, item kNN and EASE are equivalent in
+  hit rate within one percentage point. Nine of the ten models that use the
+  learner's history score significantly above all three popularity lists;
+  explicit ALS returns the popularity list itself. Over learners on
+  this catalog, without clustering, RP3beta, kNN and EASE do score above the
+  rules.
 - The leaders depend on popular courses. On test samples drawn against
-  popularity, implicit ALS and row-normalized item CF come first, RP3beta,
-  kNN and EASE drop to the middle, and the rules lose half of their hit rate.
+  popularity, implicit ALS and the item CF variants come first and cannot be
+  separated, RP3beta, kNN and EASE fall to the middle, and the rules keep
+  only half of their hit rate.
 - Time matters as much as the model. With one calendar cutoff for everyone,
-  the Markov model comes first, the rules drop to sixth, and a list of
-  recently popular courses beats ALS and item CF. The margin over popularity
-  shrinks from 17 to 20 points to 3 to 7.
-- Continuing within an institution is easy to predict. Moving to a new one
-  is not. When the next course comes from an institution the learner
+  the Markov model, kNN and RP3beta are tied at the top, the rules drop to
+  sixth, and a list of recently popular courses scores above ALS and item CF.
+  The margin over popularity shrinks from 17 to 20 points to 3 to 7, and with
+  target courses as clusters no model is significantly above global
+  popularity, though the leaders stay above institution popularity.
+- The models predict a next course from a known institution well and a move
+  to a new one poorly. When the next course comes from an institution the learner
   already knows, the leading models hit 81 to 85% of the time. Listing that
   institution's most reviewed courses already hits 84%, and no model is
-  significantly better. For the other 71.5% of learners, no model reaches
-  18%, against 15% for popularity.
-- Course combinations are reliable only inside an institution. Rules within
+  significantly better, though a gain of a few points cannot be ruled out. For the other 71.5% of learners, no model reaches
+  18%, against 15% for popularity, and no difference is significant.
+- Most reliable course combinations stay inside one institution. Rules within
   one institution mostly restate published specializations, with a median
   confidence of 0.59. Across institutions the median is 0.10, and only 11 of
   842 rules pass the significance, stability and identity tests.
 - Star ratings add nothing detectable. 78.5% of reviews give five stars,
   item CF performs equivalently with and without them, and explicit ALS
-  collapses to the popularity list.
+  reduces to the popularity list.
 
 ![Hit rate under the three evaluation protocols](figures/fig12_protocols.png)
 
@@ -77,7 +88,9 @@ What the results show:
 
 After cleaning, 519,947 distinct reviews remain under 287,808 names, for 604
 courses dated 7 August 2015 to 10 October 2020. The data is not stored in
-this repository.
+this repository; check the terms on the dataset page before reusing it. The
+reviews carry reviewer display names, and the notebook prints counts only,
+never a name.
 
 Two quirks of the files shape the design. Most rows appear exactly three
 times, so everything starts with deduplication. There are also no learner
@@ -102,20 +115,20 @@ with at least two courses.
 4. Recommenders: popularity, association rules, item-based CF and ALS
    (implicit and explicit each), plus recent and institution popularity, a
    last-course transition model, a Markov model, item kNN with a tuned
-   popularity exponent, RP3beta and EASE. Each has a tuning budget of a
-   similar size, searched coarse to fine.
+   popularity exponent, RP3beta and EASE. Each tunable model is searched
+   coarse to fine on the tuning learners, with 4 to 16 settings per model.
 5. Evaluation: hit rate@10 and NDCG@10 over the full catalog, with
    bootstrap intervals and sign-flip tests by target-course cluster, Holm
    correction and equivalence tests (TOST) at a margin of 0.01.
 
-## Robustness checks
+## Sensitivity checks
 
 | Check | What it tests | Outcome |
 |---|---|---|
 | Leakage audit | Reviews after the target in training; names whose inclusion depends on the target | 29% of training rows postdate a target; the identity filter can shift a difference by at most about 0.005 |
 | Stricter identity cut | Sensitivity to merged names | Hit rates move by at most 0.017; 96% of cross-institution rules disappear, and scaling the support to the smaller sample brings back only 3 |
-| Global time split, three cutoffs | One calendar cutoff with retuning | Markov, kNN and RP3beta lead; recent popularity beats ALS and item CF |
-| Popularity-debiased samples and weighting | Accuracy on less popular targets | ALS and row-normalized item CF lead; rules lose half their hit rate |
+| Global time split, three cutoffs | One calendar cutoff with retuning | Markov, kNN and RP3beta tied at the top; recent popularity above ALS and item CF; no model significantly above global popularity with courses as clusters |
+| Popularity-debiased samples and weighting | Accuracy on less popular targets | ALS and row-normalized item CF lead; rules keep about half their hit rate |
 | Group-balanced average | Equal weight per history length and institution group | Rules fall to ninth |
 | Rule reliability | Fisher tests, stability, survival at the strict cut | 208 within-institution and 11 cross-institution rules hold |
 | Ablations | Popularity fill, rating encoding, ALS confidence, seeds and iterations | No conclusion changes |
@@ -126,8 +139,9 @@ with at least two courses.
   weeks. 5.3% of targets share a date with a training review.
 - The data ends in October 2020, half of it from 2020, and only learners
   with at least two reviews are evaluated.
-- With 589 target courses, the clustered tests cannot separate models that
-  differ by less than about two points.
+- With 589 target courses, the clustered 95% intervals of the gaps among the
+  leaders reach 0.4 to 2 points on either side, so smaller gaps cannot be
+  separated.
 - The clustered tests cover every pair of models, but that family was chosen
   after an earlier run on the same data and was not registered in advance.
 - No model uses course content, so moves to a new institution can only be
@@ -139,7 +153,7 @@ with at least two courses.
 ## Reproducing the results
 
 You need Python 3.12 and Java 17 or 21 for Spark. The reported run took
-about four hours on 16 cores under WSL2, most of it in ALS refits and
+about four and a half hours on 16 cores under WSL2, most of it in ALS refits and
 retuning for the time split.
 
 ```bash
@@ -164,8 +178,11 @@ Kaggle CLI:
 kaggle datasets download imuhammad/course-reviews-on-coursera -p data --unzip
 ```
 
-Then open `main.ipynb` and run all cells, or run it headless with
-`papermill main.ipynb out.ipynb`.
+Then open `main.ipynb` and run all cells, or run it headless with papermill
+(`pip install papermill`): `papermill main.ipynb out.ipynb`. The run writes
+the figures to `figures/` and the per-learner hits and NDCG of every model to
+`results/per_learner.npz`, with no reviewer names, so new tests need no
+rerun.
 
 Every threshold, grid and seed is in
 [`nextcourse/config.py`](nextcourse/config.py), and the report's appendices
@@ -176,11 +193,11 @@ variables override the defaults:
 |---|---|---|
 | `NEXTCOURSE_DATA` | `data` | Folder with the two CSV files |
 | `NEXTCOURSE_MASTER` | `local[*]` | Spark master URL |
-| `NEXTCOURSE_WORK` | new folder in the system temp directory | Staged Parquet tables and checkpoints, deleted at the end |
+| `NEXTCOURSE_WORK` | system temp directory | Folder in which the run makes its own scratch folder for staged tables and checkpoints; only that new folder is deleted |
 
-Seeds fix the splits, the tuning group and all resampling. ALS factors can
-move slightly on a machine with a different number of cores, and every
-other number stays the same.
+Seeds fix the splits, the tuning group and all resampling. ALS uses a fixed
+number of blocks, so its factors do not depend on the number of cores,
+although a different BLAS build can change ALS results in the last digits.
 
 ### Trying it without the Kaggle data
 
@@ -244,5 +261,5 @@ predicted the next course best. This version adds seven stronger baselines
 with comparable tuning, an identity filter that never sees the target,
 clustered and corrected tests, debiased and time-based evaluation, and
 tested, installable code. With those in place, the rules no longer come
-first, and no single model wins under every protocol. The commit history
+first, and no single model leads under every protocol. The commit history
 after the tag shows each step.
