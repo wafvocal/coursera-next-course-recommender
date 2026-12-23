@@ -7,6 +7,7 @@ per-learner values makes the bootstrap and the paired tests possible.
 
 import numpy as np
 import pandas as pd
+from scipy.stats import norm
 
 
 def hit_positions(recs, target_cols, valid=None):
@@ -153,6 +154,63 @@ def by_group(per_user, groups, order):
     ).reindex(order)
     table.insert(0, "learners", labels.value_counts().reindex(order))
     return table
+
+
+def wilson_interval(hits, level=0.95):
+    """Wilson score interval of a hit rate.
+
+    Parameters
+    ----------
+    hits : numpy.ndarray
+        Zeros and ones, one per learner.
+    level : float
+        Coverage of the interval.
+
+    Returns
+    -------
+    tuple of float
+        ``(low, high)``; ``(nan, nan)`` for an empty array.
+    """
+    hits = np.asarray(hits, dtype=float)
+    n = len(hits)
+    if n == 0:
+        return float("nan"), float("nan")
+    z = norm.ppf(0.5 + level / 2)
+    rate = hits.mean()
+    centre = (rate + z ** 2 / (2 * n)) / (1 + z ** 2 / n)
+    half = (z / (1 + z ** 2 / n)) * np.sqrt(
+        rate * (1 - rate) / n + z ** 2 / (4 * n ** 2))
+    return float(centre - half), float(centre + half)
+
+
+def group_intervals(per_user, groups, order, level=0.95):
+    """Wilson intervals of the hit rate per model within learner groups.
+
+    Parameters
+    ----------
+    per_user : dict
+        Model name to ``(hit, ndcg)`` arrays.
+    groups : numpy.ndarray
+        Group label for each learner.
+    order : list
+        Group labels in display order.
+    level : float
+        Coverage of the intervals.
+
+    Returns
+    -------
+    dict
+        Model name to ``(low, high)`` arrays in ``order``.
+    """
+    groups = np.asarray(groups)
+    result = {}
+    for name, (hit, _) in per_user.items():
+        hit = np.asarray(hit)
+        bounds = [wilson_interval(hit[groups == label], level)
+                  for label in order]
+        result[name] = (np.array([low for low, _ in bounds]),
+                        np.array([high for _, high in bounds]))
+    return result
 
 
 def debiased_samples(per_user, target_popularity, share, draws, seed):

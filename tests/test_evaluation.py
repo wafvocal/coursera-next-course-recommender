@@ -136,3 +136,49 @@ def test_snips_cluster_difference_of_identical_models_is_zero():
     diff, low, high = ev.snips_cluster_difference(
         hit, hit, np.full(50, 3.0), clusters, 0.5, 100, 2)
     assert diff == low == high == 0.0
+
+
+def test_wilson_interval_contains_rate_and_handles_extremes():
+    low, high = ev.wilson_interval(np.array([1, 0, 1, 1]))
+    assert low < 0.75 < high
+    low, high = ev.wilson_interval(np.zeros(50))
+    assert low == pytest.approx(0, abs=1e-12) and 0 < high < 0.1
+    assert all(np.isnan(ev.wilson_interval(np.array([]))))
+
+
+def test_group_intervals_follow_group_order():
+    per_user = {"m": (np.array([1, 1, 0, 0, 0, 0]), np.zeros(6))}
+    groups = np.array(["a", "a", "b", "b", "b", "b"])
+    low, high = ev.group_intervals(per_user, groups, ["b", "a"])["m"]
+    assert high[0] < high[1] and low[0] < low[1]
+
+
+def test_balanced_average_weights_groups_equally():
+    per_user = {"m": (np.array([1.0, 1.0, 1.0, 0.0]), np.zeros(4))}
+    groups = np.array(["a", "a", "a", "b"])
+    table = ev.balanced_average(per_user, groups)
+    assert table.loc["m", "hit_rate"] == pytest.approx(0.75)
+    assert table.loc["m", "balanced_hit_rate"] == pytest.approx(0.5)
+
+
+def test_inverse_popularity_weights_favor_rare_targets():
+    hit = np.array([1.0, 0.0, 0.0, 0.0])
+    popularity = np.array([1, 100, 100, 100])
+    table = ev.inverse_popularity_estimates({"m": (hit, hit)}, popularity,
+                                            powers=(0.0, 1.0))
+    assert table.loc["m", "power 0"] == pytest.approx(0.25)
+    assert table.loc["m", "power 1"] == pytest.approx(100 / 103)
+    assert table.attrs["ess"][0.0] == pytest.approx(4)
+
+
+def test_debiased_samples_are_reproducible_and_skip_unknown_targets():
+    rng = np.random.default_rng(0)
+    hit = rng.integers(0, 2, 200).astype(float)
+    popularity = rng.integers(1, 50, 200)
+    popularity[:10] = 0
+    per_user = {"m": (hit, hit)}
+    first = ev.debiased_samples(per_user, popularity, 0.2, 3, 7)
+    second = ev.debiased_samples(per_user, popularity, 0.2, 3, 7)
+    assert first.equals(second)
+    assert first.loc["m", "draw_low"] <= first.loc["m", "hit_rate"]
+    assert first.loc["m", "hit_rate"] <= first.loc["m", "draw_high"]

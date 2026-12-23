@@ -15,10 +15,15 @@ from nextcourse import preparation as prep
 from nextcourse import recommenders as rec
 
 FAMILIES = {
+    "Item graph": ("RP3beta", "Item kNN, tuned exponent", "EASE"),
+    "Association rules": ("Association rules",),
+    "Sequence": ("Markov, last k courses", "Transitions from last course"),
     "Item CF": ("Item CF, implicit", "Item CF, explicit"),
     "ALS": ("ALS, implicit", "ALS, explicit"),
-    "Association rules": ("Association rules",),
 }
+# Lists that rank by popularity alone, without the learner's history
+POPULARITY_LISTS = ("Popularity baseline", "Recent popularity",
+                    "Institution popularity")
 BASELINE = "Popularity baseline"
 # A rule needs at least two learners to be a pattern, not one history
 SMALLEST_COUNT = 2
