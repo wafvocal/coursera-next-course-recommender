@@ -16,6 +16,15 @@ metastore_db/
 derby.log
 checkpoints/
 
+# Local environments and editor files
+.venv/
+venv/
+.env
+.vscode/
+.idea/
+.DS_Store
+out.ipynb
+
 # Build and test artifacts
 *.egg-info/
 build/
