@@ -31,13 +31,18 @@ def _master():
 
 
 def _work_dir():
-    """Return the scratch folder from the environment or a new one.
+    """Return a new scratch folder for this run.
 
-    The default is a new folder in the system temporary directory,
-    readable only by the current user. The notebook deletes it at the
-    end of the run and when the kernel exits.
+    The folder is always created here, inside the folder named by the
+    environment variable or else in the system temporary directory, and
+    is readable only by the current user. The notebook deletes it at
+    the end of the run and when the kernel exits, so an existing folder
+    named by the variable is never removed.
     """
-    return os.environ.get(WORK_ENV) or tempfile.mkdtemp(prefix="nextcourse-")
+    parent = os.environ.get(WORK_ENV)
+    if parent:
+        os.makedirs(parent, exist_ok=True)
+    return tempfile.mkdtemp(prefix="nextcourse-", dir=parent or None)
 
 
 @dataclass(frozen=True)
@@ -53,7 +58,8 @@ class Config:
         Spark master URL, for example ``local[*]``.
     work_dir : str
         Scratch folder for the staged Parquet tables, ALS checkpoints
-        and the Spark log; deleted when the run ends.
+        and the Spark log; always a new folder made for the run, and
+        deleted when the run ends.
     cut : float
         Percentile of distinct courses per name above which a name
         is treated as shared (0.99 removes the top 1 percent).
@@ -118,7 +124,16 @@ class Config:
         Bootstrap resamples for confidence intervals.
     sesoi : float
         Smallest difference in hit rate or NDCG that matters, used
-        as the equivalence margin of the confirmatory comparisons.
+        as the equivalence margin of the clustered comparisons.
+    n_leaders : int
+        Models with the highest test hit rate whose pairs are shown
+        in full in the table of clustered comparisons.
+    snips_powers : tuple
+        Powers of the inverse-popularity weights of the weighted
+        estimates of hit rate.
+    snips_clip : float
+        Quantile at which the largest inverse-popularity weights are
+        capped in the clipped estimate.
     n_perm : int
         Sign-flip permutations for the exploratory learner-level tests.
     confirm_boot, confirm_perm : int
@@ -171,6 +186,8 @@ class Config:
     history_edges : tuple
         Upper ends of the history-length bands; the last band holds
         every longer history, so ``(1, 2, 4)`` gives 1, 2, 3-4 and 5+.
+    results_dir : str
+        Folder for the saved per-learner results of the run.
     rescored_settings : int
         Best implicit ALS settings rescored on the evaluated learners.
     check_rules : int
@@ -214,6 +231,9 @@ class Config:
     confirm_boot: int = 10000
     confirm_perm: int = 100000
     sesoi: float = 0.01
+    n_leaders: int = 6
+    snips_powers: tuple = (0.5, 1.0)
+    snips_clip: float = 0.99
     batch: int = 4096
     display_count: int = 50
     time_quantile: float = 0.8
@@ -231,5 +251,6 @@ class Config:
     quantile_accuracy: int = 100000
     constant_rater_courses: int = 3
     history_edges: tuple = (1, 2, 4)
+    results_dir: str = "results"
     rescored_settings: int = 3
     check_rules: int = 25
