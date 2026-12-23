@@ -81,3 +81,23 @@ def test_recommendations_are_deterministic(inter):
     first, _ = rec.top_k(score, inter, k=2, batch=1)
     second, _ = rec.top_k(score, inter, k=2, batch=4)
     assert np.array_equal(first, second)
+
+
+def test_rule_scorer_takes_most_confident_applicable_rule(inter):
+    rules = pd.DataFrame({
+        "antecedent": [("c0",), ("c1",), ("c0", "c1")],
+        "consequent": ["c2", "c2", "c3"],
+        "confidence": [0.4, 0.7, 0.9],
+    })
+    scorer, applicable = rec.rule_scorer(rules, inter)
+    score = scorer(np.arange(inter.shape[0]))
+    users = list(inter.users)
+    items = list(inter.items)
+    u0, u1 = users.index("u0"), users.index("u1")
+    c2, c3 = items.index("c2"), items.index("c3")
+    # u0 holds c0 and c1: both rules for c2 apply, the larger wins
+    assert score[u0, c2] == pytest.approx(0.7)
+    assert score[u0, c3] == pytest.approx(0.9)
+    # u1 holds c0 only: the two-course antecedent does not apply
+    assert score[u1, c3] == 0
+    assert 0 <= applicable <= 1
