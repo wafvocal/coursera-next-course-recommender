@@ -8,6 +8,13 @@ thirteen recommenders on each learner's latest course, and checks how much of
 the answer holds up once merged identities, popular courses and time are
 accounted for.
 
+In short: the best models find the next course for about 36% of learners,
+against 16% for a list of popular courses. Most of that gain comes from
+learners who stay with an institution they know, where a list of that
+institution's most reviewed courses does almost as well. With a realistic
+split by date, no model is shown to beat popularity once target courses are
+treated as the sample.
+
 Built with PySpark 4.1 (FP-Growth, PrefixSpan, ALS), NumPy and SciPy
 (neighborhood models, EASE, metrics, statistical tests), PyFIM, pandas and
 Matplotlib. The full report is in [`main.ipynb`](main.ipynb). To read it
@@ -120,6 +127,27 @@ with at least two courses.
 5. Evaluation: hit rate@10 and NDCG@10 over the full catalog, with
    bootstrap intervals and sign-flip tests by target-course cluster, Holm
    correction and equivalence tests (TOST) at a margin of 0.01.
+
+## What this means for a platform
+
+- For a "more from this institution" panel, a list of the institution's most
+  reviewed courses reaches 84% against 85% for the best model, a gap the
+  clustered test does not separate from zero. The list needs no model to
+  train, serve or monitor.
+- If a model is used, RP3beta is a reasonable default. It needs one sparse
+  matrix product and stays in the top three under every protocol, although
+  the clustered tests do not separate it from the next five models.
+- Co-reviews do not help discovery. For the 71.5% of learners whose next
+  course comes from a new institution, no model differs significantly from
+  popularity, so gains there would need other signals, such as course
+  content.
+- Offline estimates of the benefit should come from a split by date. There
+  the margin over popularity is 3 to 7 points, not the 17 to 20 of the
+  standard protocol, and a list of recently popular courses belongs among
+  the baselines.
+- Star ratings add nothing measurable to the ranking. All of these results
+  are offline hit rates on reviews; an online test on enrollments would be
+  needed before any of them is used to size a business case.
 
 ## Sensitivity checks
 
