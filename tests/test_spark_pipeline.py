@@ -139,3 +139,22 @@ def test_identity_cap_keeps_single_course_names(clean):
     full_cap = prep.flag_shared_names(prep.name_profile(clean), 0.99)[1]
     # Holding out one review per learner can only lower course counts
     assert split["cap"] <= full_cap
+
+
+def test_time_filter_sees_no_review_after_the_cutoff(clean):
+    cutoff = clean.select(F.percentile_approx("date", 0.7)).first()[0]
+    result = prep.filter_and_split_time(clean, cutoff.isoformat(), 0.99, 2,
+                                        7)
+    train, test = result["train"].toPandas(), result["test"].toPandas()
+    assert (train["date"] <= cutoff).all()
+    assert (test["date"] > cutoff).all()
+    assert not test.duplicated("reviewers").any()
+    # Every target is new to its learner and the learner has a history
+    keys = set(zip(train["reviewers"], train["course_id"]))
+    assert not any(key in keys for key in
+                   zip(test["reviewers"], test["course_id"]))
+    assert set(test["reviewers"]) <= set(train["reviewers"])
+    # Adding reviews after the cutoff cannot change which names are kept
+    early = clean.filter(F.col("date") <= cutoff)
+    again = prep.filter_and_split_time(early, cutoff.isoformat(), 0.99, 2, 7)
+    assert again["flagged"].count() == result["flagged"].count()

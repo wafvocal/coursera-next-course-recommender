@@ -360,42 +360,6 @@ def tuning_flag(seed, share):
     return bucket < F.lit(int(round(share * 10000)))
 
 
-def latest_dependent_flags(reviews, cut, seed):
-    """Names whose shared-name flag depends on their latest review.
-
-    The identity filter in :func:`flag_shared_names` sees every
-    review, including the one later held out. This function recomputes
-    the flags without each name's latest review and returns the names
-    flagged with it but not without it.
-
-    Parameters
-    ----------
-    reviews : pyspark.sql.DataFrame
-        Deduplicated reviews.
-    cut : float
-        Percentile used for the course-count cap.
-    seed : int
-        Seed of the same-day tie-breaking hash.
-
-    Returns
-    -------
-    tuple
-        ``(dependent, cap_without_latest)``: a DataFrame of names and
-        the course-count cap computed without the latest reviews.
-    """
-    window = Window.partitionBy("reviewers").orderBy(
-        F.desc("date"), _tie_key(seed)
-    )
-    earlier = (
-        reviews.withColumn("recency", F.row_number().over(window))
-        .filter("recency > 1").drop("recency")
-    )
-    flagged_all, _ = flag_shared_names(name_profile(reviews), cut)
-    flagged_earlier, cap = flag_shared_names(name_profile(earlier), cut)
-    dependent = flagged_all.join(flagged_earlier, "reviewers", "left_anti")
-    return dependent, cap
-
-
 def first_review_per_course(reviews, seed):
     """Keep each name's earliest review of every course.
 
@@ -488,3 +452,60 @@ def split_global_time(reviews, cutoff, seed):
         .drop("order")
     )
     return train, test
+
+
+def filter_and_split_time(reviews, cutoff, cut, min_courses, seed):
+    """Identity filter and global time split that see no later review.
+
+    Names are profiled and flagged on the reviews up to ``cutoff``
+    only, so neither the filter nor the choice of learners depends on
+    anything written after it. The target of each kept name with a
+    course before the cutoff is its first new course after it. Training
+    holds the reviews up to the cutoff of kept names that have
+    ``min_courses`` courses by then or are evaluated; an evaluated
+    learner's own history is known when the prediction is made.
+
+    Parameters
+    ----------
+    reviews : pyspark.sql.DataFrame
+        Deduplicated reviews.
+    cutoff : str
+        ISO date, for example ``"2020-06-30"``.
+    cut : float
+        Percentile for the course-count cap.
+    min_courses : int
+        Fewest courses up to the cutoff for a name that is not
+        evaluated to enter training.
+    seed : int
+        Seed of the same-day tie-breaking hash.
+
+    Returns
+    -------
+    dict
+        ``flagged``, ``cap``, ``train`` and ``test``.
+    """
+    limit = F.to_date(F.lit(cutoff))
+    before = reviews.filter(F.col("date") <= limit)
+    flagged, cap = flag_shared_names(name_profile(before), cut)
+    collapsed = first_review_per_course(reviews, seed).join(
+        F.broadcast(flagged), "reviewers", "left_anti")
+    history = collapsed.filter(F.col("date") <= limit)
+    later = collapsed.filter(F.col("date") > limit).join(
+        history.select("reviewers").distinct(), "reviewers", "left_semi")
+    window = Window.partitionBy("reviewers").orderBy("date", _tie_key(seed))
+    test = (
+        later.withColumn("order", F.row_number().over(window))
+        .filter("order = 1")
+        .drop("order")
+    )
+    counted = history.withColumn(
+        "n_courses", F.count("*").over(Window.partitionBy("reviewers")))
+    evaluated = test.select("reviewers").distinct()
+    train = (
+        counted.filter(F.col("n_courses") >= min_courses)
+        .unionByName(
+            counted.filter(F.col("n_courses") < min_courses)
+            .join(evaluated, "reviewers", "left_semi"))
+        .drop("n_courses")
+    )
+    return {"flagged": flagged, "cap": cap, "train": train, "test": test}
